@@ -1,0 +1,36 @@
+# STATUS: Cuadrano Estudio website (2026-12-02)
+
+## What was built
+
+- **`ARCHITECTURE.md`** (written and committed before any code): a static site plus a stdlib Python generator, vendored three.js, relative URLs, and a mobile performance budget.
+- **`site/`**: the static build, ready for Cloudflare Pages with no build step. It is 4.0 MB in total, including the 3D models and video loops.
+  - Spanish at `site/`, Catalan at `site/ca/`. This is a real per-page language toggle (static pages with `hreflang`), not a JS swap.
+  - `index.html` (one-page): hero with real-time 3D, 5 services (premium 3D websites; AI chat receptionist; AI phone receptionist marked "Próximamente · bajo petición"; table-occupancy camera; automation), sectors (clinics, dentists, vets, restaurants, hotels, wineries), how it works (3 steps), demo gallery, principles, FAQ (7 questions, including privacy/GDPR, "what if I'm not interested", and "adapted to your taste"), and a contact form that composes a `mailto:estudio@cuadrano.com` email.
+  - The demo gallery has 8 of our own Blender renders and loops, renamed to generic sectors ("Clínica dental", "Restaurante de arroces", "Bodega y vinos"…). It also has animated example panels: a chat conversation ending in "petición enviada al equipo · pendiente de confirmar", a live floor plan showing free/occupied tables, and a phone-voice waveform.
+  - Subpages: `webs-3d.html`, `recepcionista-ia.html` (chat + phone, `#telefono`), `camara-mesas.html` (privacy checklist: nothing stored, no facial recognition) and `privacidad.html`. Also `404.html`, `sitemap.xml`, `robots.txt`, `_headers` (cache + security headers/CSP for Cloudflare Pages) and `LICENSES.md`.
+- **Hero 3D** (`site/assets/hero3d.js`): a glass "cuadrado" with a warm core, orbited by 4 GLBs (tooth, wine glass, lemon, ball) from the CC0/own-work set in `demos-leads-20261201`. It reuses the site2 core patterns. It is GPU-light: DPR is capped, there are no shadows or post-processing, it pauses when off-screen or the tab is hidden, and it runs at 30 fps on phones. It only loads after `load` + idle on desktop and after the first interaction on phones. It is skipped under reduced-motion, Save-Data or low memory. A pre-rendered poster (from the same scene) shows first.
+- **`tools/build.py`** rebuilds `site/` from `src/` (`[[es‖ca]]` bilingual templates). **`tools/poster.mjs`** re-renders the hero posters. **`tools/shots.mjs`** takes the screenshots. Playwright uses the system Chromium with SwiftShader, so it runs on the CPU and the GPU is never used.
+- **`serve-local.sh`**: `python3 -m http.server --bind 127.0.0.1 8830`, loopback only. Open http://127.0.0.1:8830/ (Catalan: `/ca/`).
+- **`screenshots/`**: desktop (1440×900) and mobile (390×844 @2x) shots, the first viewport (`*-top.png`) and the full page (`*-full.jpg`), for home ES, home CA and the 4 subpages.
+
+## Checks run
+
+- Lighthouse 12, mobile preset (local server, no compression/CDN):
+  - `/` → Performance 99 · Accessibility 100 · Best Practices 100 · SEO 100 (LCP 2.0 s, TBT 0 ms, CLS 0)
+  - `/ca/` → 99 · 100 · 100 · 100
+  - `/recepcionista-ia.html` → 100 · 100 · 100 · 100
+- Lighthouse desktop preset on `/`: Performance 86 · Accessibility 100 · Best Practices 100 · SEO 100. The 260 ms TBT comes from three.js plus WebGL running on **software** rendering (SwiftShader) in this test. The brief's target is mobile ≥ 90, which is met.
+- Playwright found no JS errors or console errors on any page, at either viewport. There is no horizontal overflow at 360 px or 390 px.
+- Content check on the output: no prospect or business names, no personal name, no prices or offers, no testimonials, clients, awards or tax claims, and no forbidden word.
+
+## Notes / decisions for review
+
+- The canonical, hreflang and sitemap URLs assume `https://estudio.cuadrano.com/`. If the site goes to `cuadrano.com/estudio/`, change `SITE_URL` in `tools/build.py` and in `src/static/robots.txt`, then rebuild. All in-page links are relative, so they work in either location.
+- The contact form has no backend by design: it opens the visitor's email client. It can be swapped later for a Pages Function without changing the markup.
+- The FAQ states that the business is the data controller and we are the processor "con el contrato que corresponde". Please make sure that contract (DPA) exists before launch.
+- The phone receptionist is always labelled "Próximamente / disponible bajo petición".
+- `404.html` uses relative asset paths, so on a deeply nested missing URL it renders unstyled. This is harmless and can be changed to absolute paths once the final base path is known.
+- Git commits use the author "Cuadrano Estudio <estudio@cuadrano.com>", because the local git identity is the placeholder "Tu Nombre".
+- Nothing was deployed or pushed. There were no DNS changes and no emails. No secrets were read.
+
+Status: finished
