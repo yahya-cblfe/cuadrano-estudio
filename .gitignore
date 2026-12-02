@@ -1,4 +1,30 @@
-claude.log
-node_modules/
-.lh/
+# local / agent working files (not part of the site)
+claude*.log
+CLAUDE_*.md
+publish-watch.sh
+*.pid
+*.nohup
 *.tmp
+.lh/
+node_modules/
+
+# secrets — never commit
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+.claude/settings.local.json
+
+# raw / uncompressed media (only compressed web media is committed)
+*.blend
+*.blend1
+*.exr
+*.tif
+*.tiff
+*.mov
+*.mkv
+*.tar
+*.zip
+renders/
+media-src/
