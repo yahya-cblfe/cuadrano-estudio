@@ -31,6 +31,30 @@
 - The phone receptionist is always labelled "Próximamente / disponible bajo petición".
 - `404.html` uses relative asset paths, so on a deeply nested missing URL it renders unstyled. This is harmless and can be changed to absolute paths once the final base path is known.
 - Git commits use the author "Cuadrano Estudio <estudio@cuadrano.com>", because the local git identity is the placeholder "Tu Nombre".
-- Nothing was deployed or pushed. There were no DNS changes and no emails. No secrets were read.
+- At build time nothing was deployed or pushed (see Publishing below). There were no DNS changes and no emails. No secrets were read.
 
-Status: finished
+## Publishing (2026-12-02)
+
+- **Repo (public):** https://github.com/yahya-cblfe/cuadrano-estudio (branch `main`; normal push, no force).
+- **GitHub Pages:** deployed from `./site` by the Actions workflow `.github/workflows/pages.yml` (runs on pushes that touch `site/**`, or manually). The first deploys succeeded.
+- **github.io URL:** https://yahya-cblfe.github.io/cuadrano-estudio/ — because the custom domain is set, this URL now **301-redirects to http://estudio.cuadrano.com/**. That means the site is only reachable once the DNS record below exists.
+- **Custom domain:** `site/CNAME` (and `src/static/CNAME`, so rebuilds keep it) = `estudio.cuadrano.com`; the Pages custom domain was set to `estudio.cuadrano.com` via `gh api`.
+- **DNS record needed (Cloudflare zone `cuadrano.com`, not touched by me):**
+
+  | Type | Name | Target | Proxy | TTL |
+  |---|---|---|---|---|
+  | `CNAME` | `estudio` | `yahya-cblfe.github.io` | **DNS only (grey cloud)** | Auto |
+
+  Keep it DNS-only at least until GitHub has issued the certificate. With the orange-cloud proxy on, the Let's Encrypt check usually fails. If proxying is turned on later, set Cloudflare SSL/TLS to **Full (strict)**.
+- **HTTPS:** not enforced yet. On 2026-12-02 the record did not exist (Cloudflare DoH returned NXDOMAIN), and `PUT …/pages https_enforced=true` returned "The certificate does not exist yet". Once the DNS record is live and the cert is issued (usually 15 min to a few hours), run:
+  `gh api -X PUT repos/yahya-cblfe/cuadrano-estudio/pages -F https_enforced=true`
+  To check the cert first: `gh api repos/yahya-cblfe/cuadrano-estudio/pages --jq .https_certificate`
+- **Final QA done before pushing:**
+  - No `.env`, keys or tokens in the repo; there was only a pattern scan, no secret files were read. A `.gitignore` now covers secrets, raw renders/archives and logs.
+  - The repo is about 14 MB and the site 4 MB, all compressed media (mp4 ≤ 230 KB, webp, GLB ≤ 640 KB).
+  - None of the 96 prospect names or slugs from `demos-leads-20261201` appear anywhere in the repo.
+  - The renders and video frames were checked visually: no logos or signage.
+  - The internal agent task files (`CLAUDE_TASK.md`, `CLAUDE_PUBLISH.md`, `publish-watch.sh`) were untracked and ignored. They do remain in the first commit's history.
+- **Note:** GitHub Pages ignores `site/_headers` (that file is for Cloudflare Pages), so the CSP and security headers listed there are not sent on GitHub Pages. Caching follows GitHub defaults (10 min).
+
+Status: published
