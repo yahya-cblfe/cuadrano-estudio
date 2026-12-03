@@ -56,9 +56,11 @@ The casa was **not re-rendered**. Its frames come from the realestate-3d flagshi
 ## Deploy / timeline
 
 - 16:16 start; 16:20 villa render started; 16:27 casa re-encode deployed (`4745f5d`, qa4 passed).
+- 18:55 villa frames done (600 frames); 18:59 **villa deployed** (`0489482`, qa4 passed, live URL 200): 12.4 Mbps / 28.7 MB H.264 1440p30, VP9 9.96 Mbps / 23.0 MB, phone 1080p 6.2 Mbps / 14.3 MB (was 1.9 Mbps / 3.2 MB).
+- 18:55 masía render started at ~7.5 s/frame (390 frames), so ETA ~19:45, with the automatic deploy ~19:50.
 - Villa took ~11–18 s/frame (foliage and the aerial are heavy), longer than the 6 s/frame test frames suggested. To limit the overrun, masía was cut to 64 spp and 12 s.
 - Villa and masía are deployed by `tools/run6_finish.sh` (encode, stills, page patch, build, qa4, `git pull --rebase`, commit own files, push), which runs unattended as soon as each scene's frames are done. Logs: `media-src/run6-finish-{villa,masia}.log`. If qa4 fails it does not commit.
-- **Time budget:** masía finishes roughly 45–60 min after the 3 h mark (estimated ~20:00). The session itself ends at 3 h, which is why the finish is automated.
+- **Time budget:** masía finishes about 30–35 min after the 3 h mark (estimated ~19:50 deployed). The session itself ends at 3 h, which is why the finish is automated.
 
 ## Left for Yahya
 
