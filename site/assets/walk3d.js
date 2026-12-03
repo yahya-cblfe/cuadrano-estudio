@@ -28,7 +28,7 @@ function skyDome(top, bottom) {
 
 export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgress } = {}) {
   const L = T[lang] || T.es;
-  const meta = await (await fetch(`${BASE}walk/${id}.json?v=a11cd1ca`)).json();
+  const meta = await (await fetch(`${BASE}walk/${id}.json?v=14adbf1c`)).json();
   const canvas = document.createElement('canvas');
   canvas.className = 'walk-canvas'; canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', L.helpK);
@@ -49,7 +49,7 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
   // sun sits where the scene's sun light comes from
   let skyTex = null, skyEnv = null;
   try {
-    skyTex = await new THREE.TextureLoader().loadAsync(`${BASE}walk/sky-day.jpg?v=a11cd1ca`);
+    skyTex = await new THREE.TextureLoader().loadAsync(`${BASE}walk/sky-day.jpg?v=14adbf1c`);
     skyTex.mapping = THREE.EquirectangularReflectionMapping; skyTex.colorSpace = THREE.SRGBColorSpace;
     skyEnv = pm.fromEquirectangular(skyTex).texture;
     const d0 = meta.sun.dir, phiD = Math.atan2(d0[2], d0[0]), phiS = (0.5951 - 0.5) * 2 * Math.PI;
@@ -69,7 +69,7 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
 
   // ---- model
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await new Promise((res, rej) => loader.load(`${BASE}walk/${id}.glb?v=a11cd1ca`, res, (e) => e.total && onProgress?.(e.loaded / e.total), rej));
+  const gltf = await new Promise((res, rej) => loader.load(`${BASE}walk/${id}.glb?v=14adbf1c`, res, (e) => e.total && onProgress?.(e.loaded / e.total), rej));
   const lampMats = [];
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;

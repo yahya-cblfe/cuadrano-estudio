@@ -67,3 +67,14 @@ The casa was **not re-rendered**. Its frames come from the realestate-3d flagshi
 - Check the live Recorridos 3D page after both automatic deploys. `git log` should show "Run 6: villa …" and "Run 6: masia …" commits. If one is missing, its `media-src/run6-finish-*.log` says why (QA fail or push conflict). Re-running `tools/run6_finish.sh <scene>` is safe.
 - Optional, ~3 h GPU: re-render the casa film at 1440p/128 spp from the flagship (in `tools/casa_render.sh`, change `--w 1920 --h 1080 --samples 48` to `--w 2560 --h 1440 --samples 128` and point the frames at a new folder), then re-encode it with `CRF=19 MAXR=10M tools/encode_films.sh casa`.
 - Optional: masía at 128 spp (`SPP=128 tools/film6_render.sh masia` after deleting `media-src/cine6/masia/f*`), about 1.5 h of GPU.
+
+### masia encode (2026-12-03 19:43, automatic)
+
+```
+media-src/masters/masia-1440p30-master.mp4        106.2 MB  70.82 Mbps  2560,1440,30/1
+src/static/assets/walk/masia.mp4                   18.0 MB  12.03 Mbps  2560,1440,30/1
+src/static/assets/walk/masia.webm                  14.9 MB   9.93 Mbps  2560,1440,30/1
+src/static/assets/walk/masia-m.mp4                  8.9 MB   5.96 Mbps  1920,1080,30/1
+src/static/assets/walk/masia-m.webm                 7.0 MB   4.66 Mbps  1920,1080,30/1
+duration 12.0 s
+```
