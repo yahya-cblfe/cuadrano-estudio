@@ -2,6 +2,11 @@
 <html lang="{{lang}}">
 <head>
 <base href="[[/‖/ca/‖/en/]]">
+<script>
+/* the host serves this root 404 for every missing URL: under /ca/ or /en/ swap in that language's 404 (URL unchanged) */
+(function(){var m=location.pathname.match(/^\/(ca|en)\//),want=m?m[1]:'es';if(want===document.documentElement.lang)return;
+fetch('/'+want+'/404.html').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){document.open();document.write(t);document.close()}).catch(function(){})})();
+</script>
 {{> head}}
 <meta name="robots" content="noindex">
 </head>

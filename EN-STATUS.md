@@ -17,7 +17,7 @@ The other decisions:
 
 - **URLs:** `/en/<same-file>.html` (e.g. `/en/webs-3d.html`). The file names are the Spanish slugs, the same as `/ca/`. This keeps every relative link (`./`, `../`) working unchanged, keeps the 1:1 hreflang mapping trivial, and keeps the site working under a sub-path. English slugs could be added later as redirects, but they aren't needed for SEO, since hreflang plus `<html lang="en">` is what counts.
 - **Switcher:** the header pill is now three links, **ES · CA · EN**, each pointing to the same page in that language (`{{href_es}}`, `{{href_ca}}`, `{{href_en}}`), with `hreflang`, `lang` and `aria-current`. The footer has the same three links.
-- **SEO:** every page in all three languages has `canonical` (itself), `hreflang` es/ca/en plus `x-default` → ES, and `og:locale` `en_GB` on EN. `sitemap.xml` lists all three URLs per page, with `xhtml:link` alternates.
+- **SEO:** every page in all three languages has `canonical` (itself), `hreflang` es/ca/en plus `x-default` → EN (changed in the review pass, see §5), and `og:locale` `en_GB` on EN. `sitemap.xml` lists all three URLs per page, with `xhtml:link` alternates.
 - **English variety:** British spelling (the studio is in the EU). Prices are not shown on the Spanish site, so there was nothing to convert.
 - **Legal:** a faithful translation with the same `OWNER` data. `OWNER_EN` in build.py only re-words the address ("Spain") and the mail provider ("email routing"); the data are identical. Each EN legal page (privacy, cookies and legal notice) carries a note that the Spanish version prevails, with a link to it.
 
@@ -29,7 +29,7 @@ The other decisions:
 - New tokens: `{{url_en}}`, plus `{{href_es}}` / `{{href_ca}}` / `{{href_en}}` for the switcher. The old `{{alt}}` token is gone.
 - `PAGES` holds title and description triples. The English titles and descriptions are written for search, not translated word for word.
 - `OWNER_EN` (wording only) and `LEGAL_UPDATED` now include "3 December 2026".
-- `sitemap.xml` lists ES/CA/EN for every page, with `xhtml:link` hreflang alternates and x-default → ES.
+- `sitemap.xml` lists ES/CA/EN for every page, with `xhtml:link` hreflang alternates and x-default → EN.
 - `tools/i18n/en_merge.py` is the extract/merge helper used to add the English segments. `tools/i18n/check_page.py <page>` renders one page in all three languages without writing to `site/`.
 
 **Templates**
@@ -91,4 +91,31 @@ Screenshots: `site-review/run7/` (`1440-en_*.jpg`, `390-en_*.jpg` plus the ES/CA
 - **No new claims:** no prices are shown (the Spanish site shows none), no clients or prospects are named, and nothing says the studio has international clients. The copy says "based in Figueres, Spain".
 - **English slugs** (`/en/3d-websites.html`…) were not added. The Spanish file names are kept on purpose (see §1).
 
-Status: done (pushed to main; Worker redeploy optional, for no-JS EN posts)
+## 5. Review pass (same day, lead review + two Opus reviewers)
+
+The first pass was already live and solid. This pass looked for what an international visitor would still trip over. Two independent reviewers compared every English string with the Spanish: one on the legal pages, one on everything else.
+
+**Verdicts**
+- **Legal pages:** faithful. No omissions, additions or changed meaning (legal bases, 12-month retention, processors, transfers, rights, AEPD, cookie names and durations, jurisdiction all match). Three wording fixes only ("we do not carry out profiling", "contracts for one of our solutions", a bracket tidy-up in credits).
+- **Other pages:** no added claims and no client or prospect names. The problems were polish, listed below.
+
+**Fixed**
+- **404 under `/en/` and `/ca/` was Spanish.** GitHub Pages serves the root `404.html` for every missing URL, so a broken English link showed the Spanish page (this was already true for Catalan). The 404 now swaps in the right language from the path, URL unchanged. Tested for `/x`, `/en/x`, `/ca/x/y`, `/en/deep/x`. Screenshot: `1440-en_404-swapped.jpg`.
+- **`x-default` now points to English** (head and sitemap). It is what search engines show to visitors whose language is none of es/ca/en, and English serves them better than Spanish. One line each in `src/partials/head.html` and `tools/build.py` if you prefer ES.
+- **English share image.** `og.jpg` has Spanish text baked in, so English links previewed in Spanish. `node tools/og/og.mjs en` now produces `og-en.jpg` (same design, "Figueres · Spain", English tagline) and EN pages use it.
+- **Language switcher contrast.** Inactive ES/CA/EN were hard to read over the bright hero; they now use the same colour as the nav links.
+- **Spain-only products now say so.** AgroIA, ElectricistIA, Local invoice AI and Cuadrano only make sense for Spanish regulations and tax, which the English did not say. Added one EN-only sentence on the AI page, "in Spain" on the "Who it's for" lines, and the home card now reads "Invoices and IVA (Spanish VAT) estimates for freelancers and sole traders in Spain." This narrows the claims, it doesn't add any.
+- **Spanish-language media is labelled.** The restaurant, winery, dental and new-build examples on 3D websites now say "(Site in Spanish.)" / "(Demo in Spanish.)", the AI page says interfaces and captions in the recordings are in Spanish, and the product link reads "cuadrano.com (in Spanish)".
+- **Copy that assumed a local reader.** "a phone call or a short walk away" → "an email or a call away"; "in person in Figueres" → "in person if you're near Figueres"; "We come to your business" → "If you're nearby, we come to you"; hero kicker "Figueres, Spain".
+- **Small corrections:** "stockroom" → "your supplier" (almacén), "net amount" → "taxable amount" (base), "without sending images anywhere" → "off-site" (the English was stronger than the Spanish), "A small studio" → "A studio" (Spanish doesn't say small).
+- **Consistency:** one name for the house ("Casa Empordà"), one gloss each for BOE and REBT, IVA and masia glossed once per page, "estate agents", "100%", "Request a demo", "Live" badge, "free roam", "professional firms", plus about fifteen phrases that read as translated.
+
+**Checks (re-run on this build):** `qa4.mjs` ES/CA/EN × 1440 + 390: **QA4 PASSED** (36 pages × 2 widths). `check.mjs`: **ALL CHECKS PASSED** (156 internal links, form in es/ca/en, viewers on desktop and mobile incl. EN). Screenshots in `site-review/run7/` were regenerated. Spanish and Catalan segments are byte-identical to before, apart from the shared 404 script, x-default and the switcher colour.
+
+**For Yahya to decide**
+- **Say "we work remotely" or not.** The Spanish site never says it, so under the no-new-claims rule the English doesn't either; it only stops implying you must be near Figueres. If remote work for clients abroad is the plan, add one sentence to the Spanish site and I'll mirror it in English. This is the biggest remaining gap for the stated goal.
+- **Privacy policy and Google Analytics (Spanish source, so also EN).** Analytics is covered in the cookie policy, but the privacy policy's processor table has no Google row, there is no purpose/legal-basis row for analytics (consent), and nothing on Google's transfers outside the EEA. Also: `_ga` is described as distinguishing visitors "de forma anónima" (it is pseudonymous), and the mail provider's location column is "—". Legal text, so not changed here.
+- **Languages claim.** "Spanish and Catalan as standard" (3D websites) was left as in Spanish. If English is also standard, say so on the Spanish site first.
+- Still open from §4: Worker redeploy for no-JS EN posts; ceramics demo is ES/CA only. Not changed: `manifest.webmanifest` is Spanish (`lang: es`), and JSON-LD `areaServed` is "Empordà" in all languages.
+
+Status: done, review pass applied (pushed to main; Worker redeploy optional, for no-JS EN posts)

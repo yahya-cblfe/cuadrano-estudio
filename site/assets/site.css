@@ -656,6 +656,7 @@ html:not(.js) .form[data-mailto]{display:none}
 .walk-feature-in .h2{margin-bottom:16px}
 .topbar:not(.solid){background:linear-gradient(180deg,rgba(8,9,10,.72),rgba(8,9,10,0))}
 .nav a{color:#c9c3b8}
+.lang a:not([aria-current]){color:#c9c3b8}
 /* walk viewer: minimap + touch joystick */
 .walk-map{position:absolute;left:12px;bottom:12px;border-radius:11px;cursor:crosshair;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
 .walk-help{left:174px;max-width:calc(100% - 350px)}

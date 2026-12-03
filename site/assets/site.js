@@ -207,8 +207,8 @@ async function mountViewer(stage, id) {
   const lang = LANG;
   try {
     const v = sc.kind === 'pano'
-      ? await import('./pano360.js?v=3b6b7992c8').then((m) => m.mountPano(stage, { rooms: sc.rooms, lang, mobile: coarse }))
-      : await import('./walk3d.js?v=3b6b7992c8').then((m) => m.mountWalk(stage, { id, lang, mobile: coarse, onProgress: (f) => { msg.textContent = `${VW.pct} · ${Math.round(f * 100)} %`; } }));
+      ? await import('./pano360.js?v=5f0122bb23').then((m) => m.mountPano(stage, { rooms: sc.rooms, lang, mobile: coarse }))
+      : await import('./walk3d.js?v=5f0122bb23').then((m) => m.mountWalk(stage, { id, lang, mobile: coarse, onProgress: (f) => { msg.textContent = `${VW.pct} · ${Math.round(f * 100)} %`; } }));
     msg.hidden = true; stage.classList.remove('loading'); stage.classList.add('live');
     stage.querySelector('canvas')?.focus({ preventScroll: true });
     return v;

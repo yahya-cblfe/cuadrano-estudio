@@ -56,7 +56,7 @@ PAGES = {  # page: ((title es, ca, en), (description es, ca, en))
          "Cuadrano Estudio · AI solutions, software and 3D websites for businesses"),
         ("Soluciones de IA para negocios del Empordà: asistentes y chatbots, automatización de reservas, citas, documentos y facturas, herramientas a medida, software y webs 3D premium. Estudio local en Figueres.",
          "Solucions d'IA per a negocis de l'Empordà: assistents i xatbots, automatització de reserves, cites, documents i factures, eines a mida, programari i webs 3D prèmium. Estudi local a Figueres.",
-         "AI solutions for businesses: assistants and chatbots, automated bookings, appointments, documents and invoices, custom tools, software and premium 3D websites. A small studio in Figueres, Spain."),
+         "AI solutions for businesses: assistants and chatbots, automated bookings, appointments, documents and invoices, custom tools, software and premium 3D websites. A studio in Figueres, Spain."),
     ),
     "soluciones-ia.html": (
         ("Soluciones IA: AgroIA, ElectricistIA, IA local y Cuadrano · Cuadrano Estudio",
@@ -64,7 +64,7 @@ PAGES = {  # page: ((title es, ca, en), (description es, ca, en))
          "AI products: AgroIA, ElectricistIA, local AI and Cuadrano · Cuadrano Estudio"),
         ("Nuestros productos de IA: AgroIA para el campo, ElectricistIA para instaladores, IA agéntica y lectura de facturas 100 % en tu ordenador, y Cuadrano para autónomos. Pide una demo.",
          "Els nostres productes d'IA: AgroIA per al camp, ElectricistIA per a instal·ladors, IA agèntica i lectura de factures 100 % al teu ordinador, i Cuadrano per a autònoms. Demana una demo.",
-         "Our AI products: AgroIA for farming, ElectricistIA for electrical installers, agentic AI and invoice reading that run 100% on your own computer, and Cuadrano for freelancers. Ask for a demo."),
+         "Our AI products: AgroIA for farming, ElectricistIA for electrical installers, agentic AI and invoice reading that run 100% on your own computer, and Cuadrano for freelancers in Spain. Request a demo."),
     ),
     "webs-3d.html": (
         ("Webs 3D premium · Cuadrano Estudio",
@@ -72,7 +72,7 @@ PAGES = {  # page: ((title es, ca, en), (description es, ca, en))
          "Premium 3D websites · Cuadrano Estudio"),
         ("Webs animadas con 3D real (three.js), imágenes 4K renderizadas por nosotros y rendimiento cuidado para móvil.",
          "Webs animades amb 3D real (three.js), imatges 4K renderitzades per nosaltres i rendiment cuidat per al mòbil.",
-         "Animated websites with real 3D (three.js), 4K visuals we render ourselves and performance tuned for phones."),
+         "Animated websites with real 3D (Three.js), 4K visuals we render ourselves and performance tuned for phones."),
     ),
     "recepcionista-ia.html": (
         ("Asistentes y recepcionista con IA · Cuadrano Estudio",
@@ -278,7 +278,7 @@ def main():
         if page in ("404.html", "visor-3d.html"):
             continue
         alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{page_url(l, page)}"/>' for l in LANGS)
-        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{page_url("es", page)}"/>'
+        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{page_url("en", page)}"/>'
         rows += [f"  <url><loc>{page_url(l, page)}</loc><lastmod>{today}</lastmod>{alts}</url>\n" for l in LANGS]
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
