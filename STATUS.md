@@ -58,3 +58,18 @@
 - **Note:** GitHub Pages ignores `site/_headers` (that file is for Cloudflare Pages), so the CSP and security headers listed there are not sent on GitHub Pages. Caching follows GitHub defaults (10 min).
 
 Status: published
+
+## Repositioning (2026-12-02)
+
+Goal: present Cuadrano Estudio as AI solutions for businesses in general, not "only AI receptionists".
+
+- **Done (working tree, ES + CA):**
+  - Meta title and description (`tools/build.py` PAGES, also used for `og:*` and the new JSON-LD `description`).
+  - Hero: "Soluciones de IA, software y webs 3D para tu negocio." / "Solucions d'IA, programari i webs 3D per al teu negoci."
+  - Nav: Soluciones IA · Webs 3D · Demos · Preguntas. It is kept to 4 short items, no wider than the old nav, so the topbar still fits at 901 px.
+  - Services: 8 cards. Assistants and chatbots; 3D/premium webs and custom software; bookings and appointments; documents and invoices; AI phone receptionist (still "Próximamente", on request); occupancy analytics with camera; custom AI tools; integrations. The sectors list also has shops and offices.
+  - FAQ: 9 questions. New: "¿Solo hacéis recepcionistas con IA?" and documents/invoices, which explicitly says no tax or accounting advice and that it does not replace the gestoría. The privacy, booking and existing-software answers were broadened.
+  - Contact form: new interest checkboxes and business types. The footer tagline and services links, the receptionist page title and kicker, the how-it-works step 1 and the demos lead were also updated.
+  - No prices, clients, stats or tax claims were added. Contact stays estudio@cuadrano.com.
+- **Build + checks (2026-12-03):** `python3 tools/build.py` output matched the hand-synced `site/` byte for byte (only the sitemap `lastmod` dates changed). Screenshots were refreshed with `node tools/shots.mjs` (no page errors, desktop and mobile).
+- **Committed** separately from the contact-form work and pushed to `main` (normal push).

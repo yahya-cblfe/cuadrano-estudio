@@ -22,10 +22,10 @@ SITE_URL = "https://estudio.cuadrano.com/"
 
 PAGES = {
     "index.html": (
-        ("Cuadrano Estudio · Webs 3D y recepcionistas con IA en Figueres, Empordà",
-         "Cuadrano Estudio · Webs 3D i recepcionistes amb IA a Figueres, Empordà"),
-        ("Estudio digital local en Figueres: webs 3D premium, recepcionista con IA 24/7, cámara de ocupación de mesas y automatización para clínicas, restaurantes, hoteles y bodegas del Empordà.",
-         "Estudi digital local a Figueres: webs 3D prèmium, recepcionista amb IA 24/7, càmera d'ocupació de taules i automatització per a clíniques, restaurants, hotels i cellers de l'Empordà."),
+        ("Cuadrano Estudio · Soluciones de IA, software y webs 3D para negocios · Figueres",
+         "Cuadrano Estudio · Solucions d'IA, programari i webs 3D per a negocis · Figueres"),
+        ("Soluciones de IA para negocios del Empordà: asistentes y chatbots, automatización de reservas, citas, documentos y facturas, herramientas a medida, software y webs 3D premium. Estudio local en Figueres.",
+         "Solucions d'IA per a negocis de l'Empordà: assistents i xatbots, automatització de reserves, cites, documents i factures, eines a mida, programari i webs 3D prèmium. Estudi local a Figueres."),
     ),
     "webs-3d.html": (
         ("Webs 3D premium · Cuadrano Estudio", "Webs 3D prèmium · Cuadrano Estudio"),
@@ -33,7 +33,7 @@ PAGES = {
          "Webs animades amb 3D real (three.js), imatges 4K renderitzades per nosaltres i rendiment cuidat per al mòbil."),
     ),
     "recepcionista-ia.html": (
-        ("Recepcionista con IA · Cuadrano Estudio", "Recepcionista amb IA · Cuadrano Estudio"),
+        ("Asistentes y recepcionista con IA · Cuadrano Estudio", "Assistents i recepcionista amb IA · Cuadrano Estudio"),
         ("Un chat que responde 24/7 con la información de tu negocio y pasa las citas y reservas a tu equipo. Recepcionista telefónica con voz natural: próximamente.",
          "Un xat que respon 24/7 amb la informació del teu negoci i passa les cites i reserves al teu equip. Recepcionista telefònica amb veu natural: properament."),
     ),

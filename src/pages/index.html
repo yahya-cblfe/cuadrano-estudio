@@ -4,7 +4,7 @@
 {{> head}}
 <link rel="preload" href="{{root}}assets/hero-poster.webp" as="image" fetchpriority="high" media="(min-width: 761px)">
 <link rel="preload" href="{{root}}assets/hero-poster-m.webp" as="image" fetchpriority="high" media="(max-width: 760px)">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Cuadrano Estudio","url":"{{canonical}}","email":"estudio@cuadrano.com","areaServed":"Empordà","address":{"@type":"PostalAddress","addressLocality":"Figueres","addressRegion":"Girona","addressCountry":"ES"},"parentOrganization":{"@type":"Organization","name":"Cuadrano","url":"https://cuadrano.com"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Cuadrano Estudio","url":"{{canonical}}","email":"estudio@cuadrano.com","description":"{{desc}}","areaServed":"Empordà","address":{"@type":"PostalAddress","addressLocality":"Figueres","addressRegion":"Girona","addressCountry":"ES"},"parentOrganization":{"@type":"Organization","name":"Cuadrano","url":"https://cuadrano.com"}}</script>
 </head>
 <body>
 {{> header}}
@@ -20,16 +20,16 @@
   </div>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="kicker">[[Estudio digital · Figueres, Empordà‖Estudi digital · Figueres, Empordà]]</p>
-      <h1 class="h1" id="hero-h">[[Tu negocio, <span class="grad">en tres dimensiones</span> y atendido a cualquier hora.‖El teu negoci, <span class="grad">en tres dimensions</span> i atès a qualsevol hora.]]</h1>
-      <p class="lead">[[Hacemos webs 3D que se recuerdan y recepcionistas con IA que responden a tus clientes 24/7, para clínicas, restaurantes, hoteles y bodegas del Empordà. Cerca, claro y a tu gusto.‖Fem webs 3D que es recorden i recepcionistes amb IA que responen els teus clients 24/7, per a clíniques, restaurants, hotels i cellers de l'Empordà. A prop, clar i al teu gust.]]</p>
+      <p class="kicker">[[Estudio de IA y software · Figueres, Empordà‖Estudi d'IA i programari · Figueres, Empordà]]</p>
+      <h1 class="h1" id="hero-h">[[Soluciones de <span class="grad">IA</span>, software y webs 3D para tu negocio.‖Solucions d'<span class="grad">IA</span>, programari i webs 3D per al teu negoci.]]</h1>
+      <p class="lead">[[Asistentes y chatbots con IA, automatización de reservas, citas, documentos y facturas, herramientas a medida y webs que se recuerdan. Para clínicas, restaurantes, hoteles, comercios y despachos del Empordà. Cerca, claro y a tu gusto.‖Assistents i xatbots amb IA, automatització de reserves, cites, documents i factures, eines a mida i webs que es recorden. Per a clíniques, restaurants, hotels, comerços i despatxos de l'Empordà. A prop, clar i al teu gust.]]</p>
       <div class="hero-ctas">
-        <a class="btn" href="#contacto">[[Pide una demo para tu negocio‖Demana una demo per al teu negoci]] <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-ghost" href="#demos">[[Ver demos‖Veure demos]]</a>
+        <a class="btn" href="#contacto">[[Cuéntanos qué necesitas‖Explica'ns què necessites]] <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="#servicios">[[Ver soluciones‖Veure solucions]]</a>
       </div>
       <ul class="pills" aria-label="[[Lo esencial‖El més important]]">
         <li>[[Estudio local en Figueres‖Estudi local a Figueres]]</li>
-        <li>[[Primero ves la demo‖Primer veus la demo]]</li>
+        <li>[[IA aplicada a problemas reales‖IA aplicada a problemes reals]]</li>
         <li>[[Privacidad por diseño‖Privadesa des del disseny]]</li>
       </ul>
     </div>
@@ -42,65 +42,86 @@
   <div class="wrap">
     <div class="sec-head" data-reveal>
       <div>
-        <p class="kicker">[[Servicios‖Serveis]]</p>
-        <h2 class="h2" id="svc-h">[[Lo que hacemos por tu negocio‖El que fem pel teu negoci]]</h2>
+        <p class="kicker">[[Soluciones‖Solucions]]</p>
+        <h2 class="h2" id="svc-h">[[IA, software y webs a la medida de tu negocio‖IA, programari i webs a la mida del teu negoci]]</h2>
       </div>
-      <p class="lead">[[Herramientas concretas para que te encuentren, te entiendan y te reserven, sin que tú ni tu equipo tengáis que estar pendientes del teléfono todo el día.‖Eines concretes perquè et trobin, t'entenguin i et reservin, sense que tu ni el teu equip hàgiu d'estar pendents del telèfon tot el dia.]]</p>
+      <p class="lead">[[Empezamos por lo que te quita tiempo o clientes y elegimos la herramienta que encaja: un asistente que responde, una automatización que ordena o una web que se recuerda. Una sola pieza o varias trabajando juntas.‖Comencem pel que et pren temps o clients i triem l'eina que hi encaixa: un assistent que respon, una automatització que endreça o un web que es recorda. Una sola peça o diverses treballant juntes.]]</p>
     </div>
 
     <div class="svc-grid">
       <article class="svc wide" data-reveal>
+        <div class="svc-top"><span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span><span class="badge">24/7</span></div>
+        <h3 class="h3">[[Asistentes y chatbots con IA‖Assistents i xatbots amb IA]]</h3>
+        <p>[[Un asistente en tu web que responde al momento, de día y de noche, con la información real de tu negocio: horarios, servicios, cómo llegar. Recoge peticiones de cita o reserva y se las pasa a tu equipo. También asistentes internos que consultan tus propios documentos.‖Un assistent al teu web que respon al moment, de dia i de nit, amb la informació real del teu negoci: horaris, serveis, com arribar-hi. Recull peticions de cita o reserva i les passa al teu equip. També assistents interns que consulten els teus propis documents.]]</p>
+        <ul>
+          <li>[[Tú decides qué responde y qué no‖Tu decideixes què respon i què no]]</li>
+          <li>[[Castellano, catalán y los idiomas de tus clientes‖Català, castellà i els idiomes dels teus clients]]</li>
+        </ul>
+        <a class="more" href="recepcionista-ia.html">[[Ver cómo funciona‖Veure com funciona]]</a>
+      </article>
+
+      <article class="svc wide" data-reveal>
         <div class="svc-top"><span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg></span></div>
-        <h3 class="h3">[[Webs 3D premium‖Webs 3D prèmium]]</h3>
-        <p>[[Webs animadas con 3D real en el navegador (three.js) e imágenes 4K que renderizamos nosotros. Se ven como una marca grande y cargan rápido en el móvil.‖Webs animades amb 3D real al navegador (three.js) i imatges 4K que renderitzem nosaltres. Es veuen com una marca gran i carreguen ràpid al mòbil.]]</p>
+        <h3 class="h3">[[Webs 3D premium y software‖Webs 3D prèmium i programari]]</h3>
+        <p>[[Webs animadas con 3D real en el navegador (three.js) e imágenes 4K que renderizamos nosotros, rápidas en el móvil. Y software a medida: paneles internos, aplicaciones web y pequeñas herramientas de gestión pensadas para cómo trabajas.‖Webs animades amb 3D real al navegador (three.js) i imatges 4K que renderitzem nosaltres, ràpides al mòbil. I programari a mida: panells interns, aplicacions web i petites eines de gestió pensades per a com treballes.]]</p>
         <ul>
           <li>[[Diseño a medida, con tus colores y tu tono‖Disseny a mida, amb els teus colors i el teu to]]</li>
-          <li>[[Castellano, catalán y los idiomas de tus clientes‖Castellà, català i els idiomes dels teus clients]]</li>
-          <li>[[Pensada para el móvil y para Google‖Pensada per al mòbil i per a Google]]</li>
+          <li>[[Pensado para el móvil y para Google‖Pensat per al mòbil i per a Google]]</li>
         </ul>
         <a class="more" href="webs-3d.html">[[Cómo son‖Com són]]</a>
       </article>
 
-      <article class="svc wide" data-reveal>
-        <div class="svc-top"><span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span><span class="badge">24/7</span></div>
-        <h3 class="h3">[[Recepcionista con IA por chat‖Recepcionista amb IA per xat]]</h3>
-        <p>[[Responde al momento, de día y de noche, con la información real de tu negocio: horarios, servicios, cómo llegar. Recoge las peticiones de cita o reserva y se las pasa a tu equipo para que las confirme.‖Respon al moment, de dia i de nit, amb la informació real del teu negoci: horaris, serveis, com arribar-hi. Recull les peticions de cita o reserva i les passa al teu equip perquè les confirmi.]]</p>
-        <ul>
-          <li>[[Tú decides qué responde y qué no‖Tu decideixes què respon i què no]]</li>
-          <li>[[Las citas las confirma siempre tu equipo‖Les cites les confirma sempre el teu equip]]</li>
-        </ul>
-        <a class="more" href="recepcionista-ia.html">[[Ver cómo funciona‖Veure com funciona]]</a>
+      <article class="svc" data-reveal>
+        <div class="svc-top"><span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span></div>
+        <h3 class="h3">[[Reservas y citas automatizadas‖Reserves i cites automatitzades]]</h3>
+        <p>[[Peticiones que llegan completas y ordenadas, recordatorios automáticos y menos huecos vacíos. Lo conectamos con tu agenda cuando se puede, y las confirmaciones siguen las reglas que tú marques.‖Peticions que arriben completes i endreçades, recordatoris automàtics i menys forats buits. Ho connectem amb la teva agenda quan es pot, i les confirmacions segueixen les regles que tu marquis.]]</p>
+        <a class="more" href="#contacto">[[Cuéntanos cómo reservas hoy‖Explica'ns com reserves avui]]</a>
+      </article>
+
+      <article class="svc" data-reveal>
+        <div class="svc-top"><span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span></div>
+        <h3 class="h3">[[Documentos y facturas automatizados‖Documents i factures automatitzats]]</h3>
+        <p>[[La IA lee facturas, albaranes, pedidos o formularios, extrae los datos clave y los deja ordenados en tu hoja de cálculo o programa de gestión, para que tu equipo solo revise. Menos copiar y pegar.‖La IA llegeix factures, albarans, comandes o formularis, n'extreu les dades clau i les deixa endreçades al teu full de càlcul o programa de gestió, perquè el teu equip només revisi. Menys copiar i enganxar.]]</p>
+        <a class="more" href="#contacto">[[Cuéntanos qué papeles te frenan‖Explica'ns quins papers et frenen]]</a>
       </article>
 
       <article class="svc" data-reveal>
         <div class="svc-top"><span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span class="badge sun">[[Próximamente‖Properament]]</span></div>
         <h3 class="h3">[[Recepcionista telefónica con IA‖Recepcionista telefònica amb IA]]</h3>
-        <p>[[La misma recepcionista, al teléfono, con una voz natural y humana. Atiende cuando tú no puedes y deja la petición anotada para tu equipo. Disponible bajo petición.‖La mateixa recepcionista, al telèfon, amb una veu natural i humana. Atén quan tu no pots i deixa la petició anotada per al teu equip. Disponible sota petició.]]</p>
+        <p>[[Una voz natural y humana que atiende el teléfono cuando tú no puedes y deja la petición anotada para tu equipo. Disponible bajo petición.‖Una veu natural i humana que atén el telèfon quan tu no pots i deixa la petició anotada per al teu equip. Disponible sota petició.]]</p>
         <a class="more" href="recepcionista-ia.html#telefono">[[Más sobre la voz IA‖Més sobre la veu IA]]</a>
       </article>
 
       <article class="svc" data-reveal>
-        <div class="svc-top"><span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><span class="badge">[[Restaurantes‖Restaurants]]</span></div>
-        <h3 class="h3">[[Cámara de ocupación de mesas‖Càmera d'ocupació de taules]]</h3>
-        <p>[[Mesas libres y ocupadas de un vistazo, en una pantalla. La imagen se analiza al momento y no se guarda nada: ni fotos, ni vídeo.‖Taules lliures i ocupades d'un cop d'ull, en una pantalla. La imatge s'analitza al moment i no es guarda res: ni fotos, ni vídeo.]]</p>
+        <div class="svc-top"><span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><span class="badge">[[Sin grabar‖Sense gravar]]</span></div>
+        <h3 class="h3">[[Analítica de ocupación con cámara‖Analítica d'ocupació amb càmera]]</h3>
+        <p>[[Mesas libres y ocupadas de un vistazo, en una pantalla. La imagen se analiza al momento y no se guarda nada: ni fotos, ni vídeo, ni caras.‖Taules lliures i ocupades d'un cop d'ull, en una pantalla. La imatge s'analitza al moment i no es guarda res: ni fotos, ni vídeo, ni cares.]]</p>
         <a class="more" href="camara-mesas.html">[[Cómo protege la privacidad‖Com protegeix la privadesa]]</a>
       </article>
 
       <article class="svc" data-reveal>
         <div class="svc-top"><span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M4 17h6M18 7h2M14 17h6"/><circle cx="16" cy="7" r="2"/><circle cx="12" cy="17" r="2"/></svg></span></div>
-        <h3 class="h3">[[Automatización para negocios locales‖Automatització per a negocis locals]]</h3>
-        <p>[[Recordatorios de citas, respuestas a preguntas repetidas, avisos internos, formularios que llegan ordenados. Quitamos el trabajo repetitivo para que tengas más tiempo para tus clientes.‖Recordatoris de cites, respostes a preguntes repetides, avisos interns, formularis que arriben endreçats. Traiem la feina repetitiva perquè tinguis més temps per als teus clients.]]</p>
+        <h3 class="h3">[[Herramientas de IA a medida‖Eines d'IA a mida]]</h3>
+        <p>[[Cuando lo estándar no encaja: resúmenes de correos, clasificación de consultas, avisos internos, informes que se preparan solos. Lo diseñamos alrededor de tu forma de trabajar.‖Quan l'estàndard no encaixa: resums de correus, classificació de consultes, avisos interns, informes que es preparen sols. Ho dissenyem al voltant de la teva manera de treballar.]]</p>
         <a class="more" href="#contacto">[[Cuéntanos qué te quita tiempo‖Explica'ns què et pren temps]]</a>
+      </article>
+
+      <article class="svc" data-reveal>
+        <div class="svc-top"><span class="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3M15 7h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-3M8 12h8"/></svg></span></div>
+        <h3 class="h3">[[Integraciones‖Integracions]]</h3>
+        <p>[[Que tus programas hablen entre sí y con la IA: web, agenda, correo, hojas de cálculo y programa de gestión, sin pasar datos a mano de un sitio a otro.‖Que els teus programes parlin entre ells i amb la IA: web, agenda, correu, fulls de càlcul i programa de gestió, sense passar dades a mà d'un lloc a l'altre.]]</p>
+        <a class="more" href="#contacto">[[Cuéntanos qué usas‖Explica'ns què fas servir]]</a>
       </article>
     </div>
 
     <ul class="sectors" data-reveal aria-label="[[Sectores‖Sectors]]">
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"/></svg>[[Clínicas‖Clíniques]]</li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 3c-2 0-3 2-3 4 0 4 2 5 2 9 0 2 1 5 2.5 5S10 17 12 17s2 4 3.5 4S18 18 18 16c0-4 2-5 2-9 0-2-1-4-3-4-2.5 0-3 1.5-5 1.5S9.5 3 7 3z"/></svg>[[Dentistas‖Dentistes]]</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"/></svg>[[Clínicas y dentistas‖Clíniques i dentistes]]</li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="5" r="2"/><circle cx="18" cy="9" r="2"/><path d="M12 11c-3 0-5 4-5 6s2 3 5 3 5-1 5-3-2-6-5-6z"/></svg>[[Veterinarias‖Veterinàries]]</li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3v8a2 2 0 0 0 2 2v8M9 3v8a2 2 0 0 1-2 2M18 21V3c-2 0-3 3-3 7s1 4 3 4"/></svg>[[Restaurantes‖Restaurants]]</li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6"/></svg>[[Hoteles‖Hotels]]</li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 2h8l-1 7a3 3 0 0 1-6 0zM12 12v8M8 21h8"/></svg>[[Bodegas‖Cellers]]</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9h18M4 9v11h16V9M9 20v-6h6v6"/></svg>[[Comercios‖Comerços]]</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>[[Despachos y oficinas‖Despatxos i oficines]]</li>
     </ul>
   </div>
 </section>
@@ -119,7 +140,7 @@
       <li class="step" data-reveal>
         <p class="step-n"><i>01</i>[[Hablamos‖Parlem]]</p>
         <h3 class="h3">[[Nos cuentas cómo trabajas‖Ens expliques com treballes]]</h3>
-        <p>[[Una conversación corta, por correo o en persona en Figueres: qué preguntan tus clientes, cómo gestionas citas o reservas y qué te gustaría mejorar.‖Una conversa curta, per correu o en persona a Figueres: què pregunten els teus clients, com gestiones cites o reserves i què t'agradaria millorar.]]</p>
+        <p>[[Una conversación corta, por correo o en persona en Figueres: qué tareas se repiten, qué preguntan tus clientes, qué programas usas y qué te gustaría mejorar.‖Una conversa curta, per correu o en persona a Figueres: quines tasques es repeteixen, què pregunten els teus clients, quins programes fas servir i què t'agradaria millorar.]]</p>
       </li>
       <li class="step" data-reveal>
         <p class="step-n"><i>02</i>[[Demo‖Demo]]</p>
@@ -143,7 +164,7 @@
         <p class="kicker">Demos</p>
         <h2 class="h2" id="demos-h">[[Hecho en nuestro estudio‖Fet al nostre estudi]]</h2>
       </div>
-      <p class="lead">[[Escenas 3D y animaciones que creamos para webs de distintos sectores. Cada negocio recibe las suyas, con su estilo.‖Escenes 3D i animacions que creem per a webs de diferents sectors. Cada negoci rep les seves, amb el seu estil.]]</p>
+      <p class="lead">[[Escenas 3D y animaciones que creamos para webs de distintos sectores, y ejemplos de cómo se ven nuestras soluciones de IA en el día a día.‖Escenes 3D i animacions que creem per a webs de diferents sectors, i exemples de com es veuen les nostres solucions d'IA en el dia a dia.]]</p>
     </div>
 
     <div class="demo-grid" data-demos>
@@ -160,8 +181,8 @@
 
     <div class="show">
       <div class="panel" data-reveal>
-        <div class="panel-h">[[Recepcionista IA · chat‖Recepcionista IA · xat]] <small>[[Ejemplo‖Exemple]]</small></div>
-        <div class="chat" data-chat aria-label="[[Ejemplo de conversación con la recepcionista IA de una clínica dental‖Exemple de conversa amb la recepcionista IA d'una clínica dental]]">
+        <div class="panel-h">[[Asistente IA · chat‖Assistent IA · xat]] <small>[[Ejemplo‖Exemple]]</small></div>
+        <div class="chat" data-chat aria-label="[[Ejemplo de conversación con el asistente IA de una clínica dental‖Exemple de conversa amb l'assistent IA d'una clínica dental]]">
           <p class="msg u">[[Hola, ¿tenéis hueco para una limpieza esta semana?‖Hola, teniu forat per a una neteja aquesta setmana?]]</p>
           <p class="msg a">[[¡Hola! Hay hueco el jueves a las 10:30 o el viernes a las 17:00. ¿Cuál te va mejor?‖Hola! Hi ha forat dijous a les 10:30 o divendres a les 17:00. Quin et va millor?]]</p>
           <p class="msg u">[[El viernes, gracias.‖Divendres, gràcies.]]</p>
@@ -227,8 +248,16 @@
     </div>
     <div data-reveal>
       <details class="qa">
+        <summary>[[¿Solo hacéis recepcionistas con IA?‖Només feu recepcionistes amb IA?]]</summary>
+        <div><p>[[No. La recepcionista es una de nuestras soluciones, no la única. Hacemos asistentes y chatbots, automatización de reservas y citas, automatización de documentos y facturas, analítica de ocupación con cámara, herramientas de IA a medida e integraciones, y también software y webs 3D premium.‖No. La recepcionista és una de les nostres solucions, no l'única. Fem assistents i xatbots, automatització de reserves i cites, automatització de documents i factures, analítica d'ocupació amb càmera, eines d'IA a mida i integracions, i també programari i webs 3D prèmium.]]</p><p>[[Empezamos siempre por un problema concreto de tu negocio y después elegimos la tecnología, no al revés.‖Comencem sempre per un problema concret del teu negoci i després triem la tecnologia, no a l'inrevés.]]</p></div>
+      </details>
+      <details class="qa">
+        <summary>[[¿Qué podéis automatizar con documentos y facturas?‖Què podeu automatitzar amb documents i factures?]]</summary>
+        <div><p>[[El trabajo de leer y copiar: la IA lee facturas, albaranes, pedidos o formularios, saca los datos que necesitas (proveedor, fecha, importes, conceptos…) y los deja ordenados donde trabajas, para que tu equipo los revise y apruebe.‖La feina de llegir i copiar: la IA llegeix factures, albarans, comandes o formularis, en treu les dades que necessites (proveïdor, data, imports, conceptes…) i les deixa endreçades on treballes, perquè el teu equip les revisi i les aprovi.]]</p><p>[[No damos asesoramiento fiscal ni contable y no sustituimos a tu gestoría: te ahorramos el trabajo manual y tus datos le llegan más ordenados.‖No donem assessorament fiscal ni comptable i no substituïm la teva gestoria: t'estalviem la feina manual i les teves dades li arriben més endreçades.]]</p></div>
+      </details>
+      <details class="qa">
         <summary>[[¿Qué pasa con la privacidad y el RGPD?‖Què passa amb la privadesa i el RGPD?]]</summary>
-        <div><p>[[Diseñamos cada servicio para recoger el mínimo de datos posible y te explicamos por escrito qué se guarda, dónde y durante cuánto tiempo. Tú sigues siendo el responsable de los datos de tus clientes y nosotros actuamos como encargados, con el contrato que corresponde.‖Dissenyem cada servei per recollir el mínim de dades possible i t'expliquem per escrit què es guarda, on i durant quant de temps. Tu continues sent el responsable de les dades dels teus clients i nosaltres actuem com a encarregats, amb el contracte que correspon.]]</p><p>[[La cámara de mesas no guarda imágenes ni vídeo: solo cuenta mesas libres y ocupadas. Y esta web no usa cookies ni analítica.‖La càmera de taules no guarda imatges ni vídeo: només compta taules lliures i ocupades. I aquest web no fa servir galetes ni analítica.]]</p></div>
+        <div><p>[[Diseñamos cada servicio para recoger el mínimo de datos posible y te explicamos por escrito qué se guarda, dónde y durante cuánto tiempo. Tú sigues siendo el responsable de los datos de tus clientes y nosotros actuamos como encargados, con el contrato que corresponde.‖Dissenyem cada servei per recollir el mínim de dades possible i t'expliquem per escrit què es guarda, on i durant quant de temps. Tu continues sent el responsable de les dades dels teus clients i nosaltres actuem com a encarregats, amb el contracte que correspon.]]</p><p>[[Los documentos y facturas se procesan solo para extraer los datos que nos pides, y la analítica con cámara no guarda imágenes ni vídeo: solo cuenta mesas libres y ocupadas. Y esta web no usa cookies ni analítica.‖Els documents i factures es processen només per extreure'n les dades que ens demanes, i l'analítica amb càmera no guarda imatges ni vídeo: només compta taules lliures i ocupades. I aquest web no fa servir galetes ni analítica.]]</p></div>
       </details>
       <details class="qa">
         <summary>[[¿Y si al final no me interesa?‖I si al final no m'interessa?]]</summary>
@@ -240,7 +269,7 @@
       </details>
       <details class="qa">
         <summary>[[¿La IA da citas o hace reservas por su cuenta?‖La IA dona cites o fa reserves pel seu compte?]]</summary>
-        <div><p>[[Responde dudas y recoge la petición con los datos necesarios (día, hora, servicio, contacto). Esa petición llega a tu equipo, que es quien la confirma. Así nadie recibe una cita que no podáis atender.‖Respon dubtes i recull la petició amb les dades necessàries (dia, hora, servei, contacte). Aquesta petició arriba al teu equip, que és qui la confirma. Així ningú rep una cita que no pugueu atendre.]]</p></div>
+        <div><p>[[Solo si tú quieres. Por defecto, el asistente responde dudas y recoge la petición con los datos necesarios (día, hora, servicio, contacto), y tu equipo la confirma. Así nadie recibe una cita que no podáis atender.‖Només si tu vols. Per defecte, l'assistent respon dubtes i recull la petició amb les dades necessàries (dia, hora, servei, contacte), i el teu equip la confirma. Així ningú rep una cita que no pugueu atendre.]]</p><p>[[Si tu agenda o sistema de reservas lo permite, podemos automatizar más pasos, como recordatorios o huecos que se ofrecen solos, siempre con las reglas que tú marques.‖Si la teva agenda o sistema de reserves ho permet, podem automatitzar més passos, com recordatoris o forats que s'ofereixen sols, sempre amb les regles que tu marquis.]]</p></div>
       </details>
       <details class="qa">
         <summary>[[¿Cuándo estará la recepcionista telefónica?‖Quan estarà la recepcionista telefònica?]]</summary>
@@ -248,7 +277,7 @@
       </details>
       <details class="qa">
         <summary>[[¿Tengo que cambiar mi web o mis programas actuales?‖He de canviar el meu web o els meus programes actuals?]]</summary>
-        <div><p>[[No necesariamente. Podemos añadir el chat a la web que ya tienes, o hacerte una nueva si quieres dar un salto. Vemos contigo qué tiene sentido en tu caso.‖No necessàriament. Podem afegir el xat al web que ja tens, o fer-te'n un de nou si vols fer un salt. Mirem amb tu què té sentit en el teu cas.]]</p></div>
+        <div><p>[[No necesariamente. Siempre que se puede, conectamos la IA con lo que ya usas: tu web, tu agenda, el correo, tus hojas de cálculo o tu programa de gestión. Si algo no existe, lo construimos a medida, y si quieres dar un salto, te hacemos una web nueva. Vemos contigo qué tiene sentido en tu caso.‖No necessàriament. Sempre que es pot, connectem la IA amb el que ja fas servir: el teu web, la teva agenda, el correu, els teus fulls de càlcul o el teu programa de gestió. Si alguna cosa no existeix, la construïm a mida, i si vols fer un salt, et fem un web nou. Mirem amb tu què té sentit en el teu cas.]]</p></div>
       </details>
       <details class="qa">
         <summary>[[¿En qué idiomas funciona?‖En quins idiomes funciona?]]</summary>
@@ -275,19 +304,21 @@
       <div class="field"><label for="f-biz">[[Negocio‖Negoci]]</label><input id="f-biz" name="negocio" autocomplete="organization" required></div>
       <div class="field"><label for="f-type">[[Tipo de negocio‖Tipus de negoci]]</label>
         <select id="f-type" name="tipo">
-          <option>[[Clínica‖Clínica]]</option><option>[[Clínica dental‖Clínica dental]]</option><option>[[Veterinaria‖Veterinària]]</option><option>[[Restaurante‖Restaurant]]</option><option>[[Hotel‖Hotel]]</option><option>[[Bodega‖Celler]]</option><option>[[Otro‖Un altre]]</option>
+          <option>[[Clínica‖Clínica]]</option><option>[[Clínica dental‖Clínica dental]]</option><option>[[Veterinaria‖Veterinària]]</option><option>[[Restaurante‖Restaurant]]</option><option>[[Hotel‖Hotel]]</option><option>[[Bodega‖Celler]]</option><option>[[Comercio‖Comerç]]</option><option>[[Despacho u oficina‖Despatx o oficina]]</option><option>[[Otro‖Un altre]]</option>
         </select></div>
       <div class="field"><label for="f-contact">[[Teléfono o email‖Telèfon o correu]]</label><input id="f-contact" name="contacto" autocomplete="email" required></div>
       <fieldset class="field full"><legend>[[Me interesa‖M'interessa]]</legend>
         <div class="checks">
-          <label><input type="checkbox" name="interes" value="[[Web 3D‖Web 3D]]">[[Web 3D‖Web 3D]]</label>
-          <label><input type="checkbox" name="interes" value="[[Recepcionista IA (chat)‖Recepcionista IA (xat)]]">[[Recepcionista por chat‖Recepcionista per xat]]</label>
+          <label><input type="checkbox" name="interes" value="[[Asistente o chatbot IA‖Assistent o xatbot IA]]">[[Asistente o chatbot IA‖Assistent o xatbot IA]]</label>
           <label><input type="checkbox" name="interes" value="[[Recepcionista telefónica‖Recepcionista telefònica]]">[[Recepcionista telefónica‖Recepcionista telefònica]]</label>
-          <label><input type="checkbox" name="interes" value="[[Cámara de mesas‖Càmera de taules]]">[[Cámara de mesas‖Càmera de taules]]</label>
-          <label><input type="checkbox" name="interes" value="[[Automatización‖Automatització]]">[[Automatización‖Automatització]]</label>
+          <label><input type="checkbox" name="interes" value="[[Reservas y citas‖Reserves i cites]]">[[Reservas y citas‖Reserves i cites]]</label>
+          <label><input type="checkbox" name="interes" value="[[Documentos y facturas‖Documents i factures]]">[[Documentos y facturas‖Documents i factures]]</label>
+          <label><input type="checkbox" name="interes" value="[[Analítica de ocupación‖Analítica d'ocupació]]">[[Analítica de ocupación‖Analítica d'ocupació]]</label>
+          <label><input type="checkbox" name="interes" value="[[IA a medida e integraciones‖IA a mida i integracions]]">[[IA a medida e integraciones‖IA a mida i integracions]]</label>
+          <label><input type="checkbox" name="interes" value="[[Web 3D o software‖Web 3D o programari]]">[[Web 3D o software‖Web 3D o programari]]</label>
         </div>
       </fieldset>
-      <div class="field full"><label for="f-msg">[[Cuéntanos un poco (opcional)‖Explica'ns una mica (opcional)]]</label><textarea id="f-msg" name="mensaje" rows="4" placeholder="[[Por ejemplo: nos llaman mucho para preguntar horarios y perdemos llamadas a mediodía.‖Per exemple: ens truquen molt per preguntar horaris i perdem trucades al migdia.]]"></textarea></div>
+      <div class="field full"><label for="f-msg">[[Cuéntanos un poco (opcional)‖Explica'ns una mica (opcional)]]</label><textarea id="f-msg" name="mensaje" rows="4" placeholder="[[Por ejemplo: pasamos horas copiando facturas a mano, o perdemos llamadas a mediodía.‖Per exemple: passem hores copiant factures a mà, o perdem trucades al migdia.]]"></textarea></div>
       <div class="form-foot full">
         <p>[[Al enviar se abre tu programa de correo con el mensaje listo. Esta web no guarda nada. <a href="privacidad.html">Privacidad</a>.‖En enviar s'obre el teu programa de correu amb el missatge preparat. Aquest web no guarda res. <a href="privacidad.html">Privadesa</a>.]]</p>
         <button class="btn" type="submit">[[Preparar el correo‖Preparar el correu]] <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
