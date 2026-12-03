@@ -152,4 +152,40 @@ Starting point: the site was live and passing QA, with one unfinished, uncommitt
 - **Catalan still uses the Spanish manifest** (same one-step fix as English if wanted).
 - Still open from §5: the "we work remotely" sentence, Google in the privacy policy, the languages claim, Worker redeploy, ceramics demo in ES/CA only.
 
-Status: done, second review pass applied (see §6; pushed to main; Worker redeploy optional, for no-JS EN posts)
+## 7. Third pass (2026-12-03, lead + one Opus agent): the 3D websites page is now English end to end
+
+Starting point: an unfinished, uncommitted piece from an interrupted pass (the ceramics demo in English and a Catalan manifest). I reviewed it, re-ran QA on a fresh server, and committed it. The biggest remaining gap for an international visitor was then the English 3D websites page: five of its six screen recordings showed Spanish interfaces and the captions apologised for it. An Opus agent re-recorded them; I reviewed the result and fixed one bug I found in the demo myself.
+
+**Ceramics demo in English** (`demos/ceramica-3d/?lang=en`)
+- The demo now has ES · CA · EN. English covers every product, option, hotspot, button, aria-label, the page title and description, and prices use the en-GB format ("€68.00"). An unknown `lang` still falls back to Spanish.
+- The English copy translates the Spanish: same products, prices and facts, nothing added.
+- The source is the separate `product-3d` project, which was **not** modified. The change lives here as `tools/demos/ceramica-3d-en.patch`, with rebuild steps in `tools/demos/README.md`. The patch applies cleanly to upstream commit `63b8985`, and its 25 tests pass.
+- **Bug fixed (also affected ES/CA, and was live before this run):** on phones the "For your online shop" block made the whole demo page 927 px wide, so it scrolled sideways. It is now 390 px at 390 and 320 px at 320. The site QA never loaded the demo page, which is why it was missed.
+
+**English screen recordings** (`assets/webs3d/*-en.{mp4,webm,webp}`)
+- Re-recorded in English with the same choreography and encode settings as the Spanish ones: the ceramics shop, the olive-oil product page, and the restaurant, winery and dental-clinic examples. All are 11 to 12 s and under 0.9 MB each.
+- The three example sites come from `tools/showcase/mock.html`, which now has an English table (`?lang=en`). Same fictional names, prices and facts as the Spanish.
+- English pages use the `-en` files; Spanish and Catalan pages are byte-identical to before. The English home page uses the English ceramics still.
+- The "(Recording in Spanish…)" and "(Site in Spanish.)" notes are gone from those five captions. The sixth, "New build (concept)", keeps "(Demo in Spanish.)": it is the external Casa Empordà demo, which is Spanish only.
+- To re-record: `LANG_REC=en SITE=http://127.0.0.1:<port> P3D=<demo url> node tools/showcase/record.mjs /tmp/rec-en/raw`, then `tools/showcase/encode.sh /tmp/rec-en/raw -en`. CPU only (SwiftShader).
+
+**Catalan manifest:** `/ca/` pages now link their own `manifest.webmanifest` (`lang: ca`), built the same way as the English one.
+
+**Checks on the final build** (fresh server; `build.py` recreates `site/`, so a server started before a build serves the old files)
+- `qa4.mjs`: **QA4 PASSED** (36 pages × 2 widths, 174 local URLs).
+- `check.mjs`: **ALL CHECKS PASSED**.
+- Ceramics demo at 390 and 320 px in EN and 390 px in ES: no sideways scroll, no console errors.
+- Not done: the Spanish recording path was not re-run after the recorder gained its language option (the Spanish labels and defaults are unchanged). The English ceramics clips were recorded from the demo copy inside the built site, not from the upstream dev server.
+
+Screenshots in `site-review/run7/`: `1440-en_webs-3d-clips.jpg`, `390-en_webs-3d-clips.jpg`, `clip-en-<name>.jpg` (one frame per English clip), `1440-en_demo-ceramica.jpg`, `1440-en_demo-ceramica-embed.jpg`, `390-en_demo-ceramica.jpg`.
+
+**Still open for Yahya** (unchanged from §5 and §6, all need your decision or your access)
+- One sentence saying the studio works remotely, on the Spanish site first. Still the biggest gap for the stated goal.
+- Google Analytics in the privacy policy (processor row, legal basis, transfers), and the `cq-lang` key in the cookie policy.
+- "Spanish and Catalan as standard" on 3D websites: say so in Spanish first if English is standard too.
+- Worker redeploy for no-JS posts from `/en/`.
+- Cloudflare Email Obfuscation hides the address from crawlers and no-JS visitors.
+- The Casa Empordà demo (separate `demos-3d` site) is Spanish only; an English version needs that project.
+- The recordings on the AI solutions page show the real products, whose interfaces are Spanish. They stay labelled as such.
+
+Status: done, third pass applied (see §7; pushed to main; Worker redeploy optional, for no-JS EN posts)

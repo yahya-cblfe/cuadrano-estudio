@@ -1,6 +1,7 @@
-diff -ruN a/index.html b/index.html
---- a/index.html	2026-11-25 08:49:48.995682917 +0100
-+++ b/index.html	2026-12-03 20:37:54.207397610 +0100
+diff --git a/index.html b/index.html
+index 9f3b084..b83d748 100644
+--- a/index.html
++++ b/index.html
 @@ -16,8 +16,8 @@
      </a>
      <nav><a href="#" data-t="nav_shop"></a><a href="#" data-t="nav_workshop"></a><a href="#" data-t="nav_contact"></a></nav>
@@ -21,9 +22,10 @@ diff -ruN a/index.html b/index.html
      </section>
  
      <section class="info">
-diff -ruN a/src/catalog.json b/src/catalog.json
---- a/src/catalog.json	2026-11-25 08:52:20.632486988 +0100
-+++ b/src/catalog.json	2026-12-03 20:37:47.145870763 +0100
+diff --git a/src/catalog.json b/src/catalog.json
+index e51f525..88d3c06 100644
+--- a/src/catalog.json
++++ b/src/catalog.json
 @@ -4,7 +4,8 @@
      "town": "La Bisbal d'Empordà",
      "tagline": {
@@ -334,9 +336,10 @@ diff -ruN a/src/catalog.json b/src/catalog.json
        },
        "camera": {
          "angles": "-15deg 80deg",
-diff -ruN a/src/config.ts b/src/config.ts
---- a/src/config.ts	2026-11-25 09:05:20.093316229 +0100
-+++ b/src/config.ts	2026-12-03 20:37:21.894699405 +0100
+diff --git a/src/config.ts b/src/config.ts
+index 7a25079..acb9c77 100644
+--- a/src/config.ts
++++ b/src/config.ts
 @@ -1,5 +1,6 @@
  // Pure configurator logic: no DOM, unit-tested in tests/config.test.ts.
 -export type Lang = "es" | "ca";
@@ -345,7 +348,7 @@ diff -ruN a/src/config.ts b/src/config.ts
  export type L10n = Record<Lang, string>;
  
  export interface MaterialOverride { color?: string; roughness?: number; metallic?: number; texture?: string }
-@@ -37,7 +38,7 @@
+@@ -37,7 +38,7 @@ export function normalize(cat: Catalog, s: Partial<State>): State {
    const p = cat.products.find((x) => x.id === s.product) ?? cat.products[0];
    const variant = p.variants.some((v) => v.id === s.variant) ? s.variant! : p.variants[0].id;
    const size = p.sizes.some((z) => z.id === s.size) ? s.size! : p.sizes[0].id;
@@ -354,7 +357,7 @@ diff -ruN a/src/config.ts b/src/config.ts
    const qty = Number.isInteger(s.qty) && s.qty! >= 1 && s.qty! <= 20 ? s.qty! : d.qty;
    return { product: p.id, variant, size, lang, qty };
  }
-@@ -70,8 +71,10 @@
+@@ -70,8 +71,10 @@ export function total(p: Product, s: State): number {
    return Math.round(sizeOf(p, s).price * s.qty * 100) / 100;
  }
  
@@ -366,10 +369,11 @@ diff -ruN a/src/config.ts b/src/config.ts
  }
  
  /** Real-world size of the chosen size option, in cm (rounded). */
-diff -ruN a/src/i18n.ts b/src/i18n.ts
---- a/src/i18n.ts	2026-11-25 05:25:46.021659612 +0100
-+++ b/src/i18n.ts	2026-12-03 20:37:29.116702624 +0100
-@@ -13,6 +13,8 @@
+diff --git a/src/i18n.ts b/src/i18n.ts
+index 3cf6b43..b119bd0 100644
+--- a/src/i18n.ts
++++ b/src/i18n.ts
+@@ -13,6 +13,8 @@ export const T: Record<Lang, Record<string, string>> = {
      copy_code: "Copiar código", tip_drag: "Arrastra para girar · pellizca para acercar",
      other_products: "Más piezas", height: "alto", width: "ancho", depth: "fondo", from: "desde",
      demo_banner: "Demo · tienda ficticia · los modelos 3D son nuestros, hechos por script",
@@ -378,7 +382,7 @@ diff -ruN a/src/i18n.ts b/src/i18n.ts
    },
    ca: {
      nav_shop: "Botiga", nav_workshop: "El taller", nav_contact: "Contacte",
-@@ -26,5 +28,22 @@
+@@ -26,5 +28,22 @@ export const T: Record<Lang, Record<string, string>> = {
      copy_code: "Copiar el codi", tip_drag: "Arrossega per girar · pessiga per apropar",
      other_products: "Més peces", height: "alt", width: "ample", depth: "fons", from: "des de",
      demo_banner: "Demo · botiga fictícia · els models 3D són nostres, fets per script",
@@ -401,10 +405,11 @@ diff -ruN a/src/i18n.ts b/src/i18n.ts
 +    meta_desc: "Demo 3D product page with augmented reality and a glaze configurator.",
    },
  };
-diff -ruN a/src/main.ts b/src/main.ts
---- a/src/main.ts	2026-11-25 09:05:20.087578700 +0100
-+++ b/src/main.ts	2026-12-03 20:37:54.207359248 +0100
-@@ -38,6 +38,8 @@
+diff --git a/src/main.ts b/src/main.ts
+index 4919ea8..de28f73 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -38,6 +38,8 @@ function render(opts: { model?: boolean } = {}) {
    const z = sizeOf(p, state);
    document.documentElement.lang = state.lang;
    document.querySelectorAll<HTMLElement>("[data-t]").forEach((n) => (n.textContent = t(n.dataset.t!)));
@@ -413,7 +418,7 @@ diff -ruN a/src/main.ts b/src/main.ts
    document.querySelectorAll<HTMLButtonElement>(".lang button").forEach((b) =>
      b.classList.toggle("on", b.dataset.lang === state.lang));
    $("#shop-town").textContent = cat.shop.town;
-@@ -49,6 +51,8 @@
+@@ -49,6 +51,8 @@ function render(opts: { model?: boolean } = {}) {
    $("#price").textContent = formatPrice(total(p, state), state.lang);
    $("#qty").textContent = String(state.qty);
    document.title = `${p.name[state.lang]} · ${cat.shop.name}`;
@@ -422,10 +427,20 @@ diff -ruN a/src/main.ts b/src/main.ts
    document.body.style.setProperty("--accent", v.swatch);
    document.body.dataset.product = p.id;
  
-diff -ruN a/src/styles.css b/src/styles.css
---- a/src/styles.css	2026-11-25 08:47:13.682003365 +0100
-+++ b/src/styles.css	2026-12-03 20:40:03.246572145 +0100
-@@ -146,3 +146,20 @@
+diff --git a/src/styles.css b/src/styles.css
+index da0bb03..0674134 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -131,7 +131,7 @@ body.measuring .dim-label { display: block; background: var(--ink); color: #fff;
+   .product { grid-template-columns: 1fr; }
+   .info { position: static; }
+   .top nav { display: none; }
+-  .embed { grid-template-columns: 1fr; }
++  .embed { grid-template-columns: minmax(0, 1fr); }
+   .stage { aspect-ratio: 1 / 1.05; border-radius: 24px; }
+   .thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+   .th { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+@@ -146,3 +146,20 @@ body.measuring .dim-label { display: block; background: var(--ink); color: #fff;
    .stage-tools { left: 50%; transform: translateX(-50%); bottom: 14px; }
    .stage-tools button { padding: 8px 12px; font-size: 13px; }
  }
@@ -446,10 +461,11 @@ diff -ruN a/src/styles.css b/src/styles.css
 +@media (max-width: 339px) {
 +  .brand b { white-space: normal; }
 +}
-diff -ruN a/tests/config.test.ts b/tests/config.test.ts
---- a/tests/config.test.ts	2026-11-25 08:52:53.196570659 +0100
-+++ b/tests/config.test.ts	2026-12-03 20:38:07.204687359 +0100
-@@ -2,8 +2,9 @@
+diff --git a/tests/config.test.ts b/tests/config.test.ts
+index cde7ee6..f73f239 100644
+--- a/tests/config.test.ts
++++ b/tests/config.test.ts
+@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
  import catalogJson from "../src/catalog.json";
  import {
    type Catalog, defaultState, dimensionsCm, embedSnippet, formatPrice, normalize, parseState, productOf,
@@ -460,7 +476,7 @@ diff -ruN a/tests/config.test.ts b/tests/config.test.ts
  
  const cat = catalogJson as unknown as Catalog;
  
-@@ -21,12 +22,24 @@
+@@ -21,12 +22,24 @@ describe("configurator state", () => {
      const s = parseState(cat, "?p=ampolla&v=verd&s=gran&lang=fr&q=-4");
      expect(s).toEqual({ product: "ampolla", variant: "arbequina", size: "500", lang: "es", qty: 1 });
      expect(parseState(cat, "?p=nope").product).toBe("gerro");
@@ -485,7 +501,7 @@ diff -ruN a/tests/config.test.ts b/tests/config.test.ts
    });
  
    it("scales real dimensions with the size option", () => {
-@@ -42,14 +55,19 @@
+@@ -42,14 +55,19 @@ describe("configurator state", () => {
      expect(html).toContain('scale="0.7 0.7 0.7"');
      expect(html).toContain('ar-modes="webxr scene-viewer quick-look"');
      expect(html).toContain("Gerro de la Bisbal — Mel");
@@ -507,7 +523,7 @@ diff -ruN a/tests/config.test.ts b/tests/config.test.ts
        for (const v of p.variants) expect(v.swatch).toMatch(/^#[0-9a-f]{6}$/i);
      }
    });
-@@ -58,11 +76,21 @@
+@@ -58,11 +76,21 @@ describe("configurator state", () => {
  describe("per-product copy overrides", () => {
    it("non-ceramic products do not claim glaze or handmade, in both languages", () => {
      const oil = cat.products.find((p) => p.id === "ampolla")!;

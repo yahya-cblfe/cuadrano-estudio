@@ -8,7 +8,7 @@ This is the compiled build of the separate project `/home/yss/Documents/ai-jobs/
 - the `en` table in `src/i18n.ts`
 - `en` copy for every product field in `src/catalog.json`
 - an EN button, plus i18n-driven aria-labels and meta description, in `index.html` and `src/main.ts`
-- a phone header rule in `src/styles.css`
+- a phone header rule in `src/styles.css`, and a fix for the "For your online shop" block, which made the whole page 927 px wide on phones (also in ES/CA)
 - tests in `tests/config.test.ts`
 
 Unknown or missing `lang` still falls back to `es`. The upstream project was **not** modified; the patch only lives here.

@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- Recording-only mock of a fictional business website built around one of our own 3D loops.
-     Usage: mock.html?k=restaurante|bodega|clinica-dental  (needs the built site on 127.0.0.1:8830) -->
+     Usage: mock.html?k=restaurante|bodega|clinica-dental[&lang=en][&site=http://127.0.0.1:8840]
+     (media come from the built site, default origin 127.0.0.1:8830; lang=en renders the English copy in E) -->
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f4efe7;--ink:#1d1a17;--mut:#6d655c;--acc:#b5542f}
@@ -27,19 +28,24 @@ h2{font:500 46px/1.1 Georgia,serif;margin:0 0 36px;letter-spacing:-.01em}
 .res{background:#1d1a17;color:#efe8dc;border-radius:24px;padding:56px;display:flex;justify-content:space-between;align-items:center;margin:0 56px 96px}
 .res h2{margin:0;color:#fff}
 </style></head><body>
-<div class="banner">Demo · negocio ficticio · escena 3D renderizada por Cuadrano Estudio</div>
+<div class="banner" id="banner">Demo · negocio ficticio · escena 3D renderizada por Cuadrano Estudio</div>
 <header><div class="brand" id="brand"></div><nav id="nav"></nav><a class="btn" href="#res" id="cta"></a></header>
 <section class="hero"><video id="v" muted loop playsinline autoplay></video><div class="in"><p class="k" id="kick"></p><h1 id="h1"></h1><p class="l" id="lead"></p><a class="btn" href="#res" id="cta2"></a><a class="btn ghost" href="#s1" id="ghost"></a></div></section>
 <section class="s" id="s1"><h2 id="h2"></h2><div class="grid" id="cards"></div></section>
 <section class="s"><div class="info" id="info"></div></section>
 <div class="res" id="res"><h2 id="resh"></h2><a class="btn" href="#" id="cta3"></a></div>
 <script>
-const M='http://127.0.0.1:8830/assets/media/';
+const q=new URLSearchParams(location.search),M=(q.get('site')||'http://127.0.0.1:8830')+'/assets/media/';
 const D={
  restaurante:{brand:['Arrossos Ona','Restaurante · Costa Brava'],nav:['Carta','Arroces','Horario','Dónde'],cta:'Reservar mesa',kick:'Cocina de arroz a la leña',h1:'El arroz,<br>como en casa.',lead:'Paellas y arroces de temporada, de jueves a domingo. Reserva en dos toques.',ghost:'Ver la carta',h2:'Nuestros arroces',cards:[['restaurante','Paella de marisco','Para 2 · 19 € pers.'],['marisqueria','Arroz negro','Con alioli de la casa'],['cocina-autor','Arroz de temporada','Cambia cada semana']],info:[['Horario','Jue–Dom · 13:00–16:00'],['Reservas','Online o por teléfono'],['Idiomas','ES · CA · EN · FR']],resh:'¿Mesa para este fin de semana?'},
  bodega:{brand:['Celler Ventós','Bodega · vinos del Empordà'],nav:['Vinos','Visitas','Tienda','Contacto'],cta:'Reservar visita',kick:'Vinos de garnacha y cariñena',h1:'Una copa<br>con paisaje.',lead:'Visitas guiadas con cata, todo el año. Compra online y recoge en la bodega.',ghost:'Ver los vinos',h2:'Nuestros vinos',cards:[['bodega','Garnatxa negra','Tinto · 75 cl · 16 €'],['cocina-autor','Maridajes','Menú de cata los sábados'],['estetica','Rosado de verano','Rosado · 75 cl · 12 €']],info:[['Visitas','Sáb y dom · 11:00'],['Tienda','Envío en 48 h'],['Idiomas','ES · CA · EN · FR']],resh:'Ven a conocer la bodega'},
  'clinica-dental':{brand:['Clínica Dental Aurora','Clínica dental'],nav:['Tratamientos','Equipo','Precios','Contacto'],cta:'Pedir cita',kick:'Odontología general y estética',h1:'Tu sonrisa,<br>sin prisas.',lead:'Primera visita y revisión sin coste. Pide cita en línea, te confirmamos en el día.',ghost:'Tratamientos',h2:'Tratamientos',cards:[['clinica-dental','Implantes','Estudio 3D incluido'],['optica','Ortodoncia invisible','Plan a medida'],['estetica','Blanqueamiento','En una sesión']],info:[['Horario','Lun–Vie · 9:00–20:00'],['Citas','Online, 24 h'],['Financiación','Hasta 12 meses']],resh:'Pide tu primera visita'}};
-const k=new URLSearchParams(location.search).get('k')||'restaurante',d=D[k],$=id=>document.getElementById(id);
+const E={
+ restaurante:{brand:['Arrossos Ona','Restaurant · Costa Brava'],nav:['Menu','Rice dishes','Opening hours','Find us'],cta:'Book a table',kick:'Wood-fired rice cooking',h1:'Rice, just<br>like at home.',lead:'Seasonal paellas and rice dishes, Thursday to Sunday. Book in two taps.',ghost:'See the menu',h2:'Our rice dishes',cards:[['restaurante','Seafood paella','For 2 · €19 per person'],['marisqueria','Black rice','With our house allioli'],['cocina-autor','Seasonal rice','Changes every week']],info:[['Opening hours','Thu–Sun · 13:00–16:00'],['Bookings','Online or by phone'],['Languages','ES · CA · EN · FR']],resh:'A table this weekend?'},
+ bodega:{brand:['Celler Ventós','Winery · Empordà wines'],nav:['Wines','Visits','Shop','Contact'],cta:'Book a visit',kick:'Garnacha and Cariñena wines',h1:'A glass<br>with a view.',lead:'Guided visits with a tasting, all year round. Buy online and collect at the winery.',ghost:'See the wines',h2:'Our wines',cards:[['bodega','Garnatxa negra','Red · 75 cl · €16'],['cocina-autor','Food pairings','Tasting menu on Saturdays'],['estetica','Summer rosé','Rosé · 75 cl · €12']],info:[['Visits','Sat & Sun · 11:00'],['Shop','Delivery in 48 h'],['Languages','ES · CA · EN · FR']],resh:'Come and see the winery'},
+ 'clinica-dental':{brand:['Clínica Dental Aurora','Dental clinic'],nav:['Treatments','Our team','Prices','Contact'],cta:'Book an appointment',kick:'General and cosmetic dentistry',h1:'Your smile,<br>without the rush.',lead:'Your first visit and check-up are free. Book online and we\'ll confirm the same day.',ghost:'Treatments',h2:'Treatments',cards:[['clinica-dental','Implants','3D scan included'],['optica','Invisible braces','A plan made for you'],['estetica','Teeth whitening','In a single session']],info:[['Opening hours','Mon–Fri · 9:00–20:00'],['Appointments','Online, 24 h'],['Payment plans','Up to 12 months']],resh:'Book your first visit'}};
+const en=q.get('lang')==='en',k=q.get('k')||'restaurante',d=(en?E:D)[k],$=id=>document.getElementById(id);
+if(en){document.documentElement.lang='en';$('banner').textContent='Demo · fictional business · 3D scene rendered by Cuadrano Estudio';}
 $('brand').innerHTML=d.brand[0]+'<small>'+d.brand[1]+'</small>';$('nav').innerHTML=d.nav.map(n=>'<a href="#">'+n+'</a>').join('');
 ['cta','cta2','cta3'].forEach(i=>$(i).textContent=d.cta);$('kick').textContent=d.kick;$('h1').innerHTML=d.h1;$('lead').textContent=d.lead;$('ghost').textContent=d.ghost;$('h2').textContent=d.h2;$('resh').textContent=d.resh;
 $('v').src=M+k+'.webm';
