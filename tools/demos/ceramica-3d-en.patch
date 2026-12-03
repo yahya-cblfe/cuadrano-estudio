@@ -1,0 +1,534 @@
+diff -ruN a/index.html b/index.html
+--- a/index.html	2026-11-25 08:49:48.995682917 +0100
++++ b/index.html	2026-12-03 20:37:54.207397610 +0100
+@@ -16,8 +16,8 @@
+     </a>
+     <nav><a href="#" data-t="nav_shop"></a><a href="#" data-t="nav_workshop"></a><a href="#" data-t="nav_contact"></a></nav>
+     <div class="tools">
+-      <div class="lang"><button data-lang="es">ES</button><button data-lang="ca">CA</button></div>
+-      <div class="cart" aria-label="Cesta"><svg viewBox="0 0 24 24"><path d="M6 7h13l-1.5 8h-10z M6 7 5 4H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="16" cy="19" r="1.6" fill="currentColor"/></svg><span id="cart-n">0</span></div>
++      <div class="lang"><button data-lang="es">ES</button><button data-lang="ca">CA</button><button data-lang="en">EN</button></div>
++      <div class="cart" aria-label="Cesta" data-t-aria="cart"><svg viewBox="0 0 24 24"><path d="M6 7h13l-1.5 8h-10z M6 7 5 4H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="16" cy="19" r="1.6" fill="currentColor"/></svg><span id="cart-n">0</span></div>
+     </div>
+   </header>
+ 
+@@ -40,7 +40,7 @@
+         </div>
+         <div class="tip" data-t="tip_drag"></div>
+       </div>
+-      <div class="thumbs" id="thumbs" aria-label="Productos"></div>
++      <div class="thumbs" id="thumbs" aria-label="Productos" data-t-aria="products"></div>
+     </section>
+ 
+     <section class="info">
+diff -ruN a/src/catalog.json b/src/catalog.json
+--- a/src/catalog.json	2026-11-25 08:52:20.632486988 +0100
++++ b/src/catalog.json	2026-12-03 20:37:47.145870763 +0100
+@@ -4,7 +4,8 @@
+     "town": "La Bisbal d'Empordà",
+     "tagline": {
+       "es": "Cerámica hecha a mano en La Bisbal d'Empordà desde 1962",
+-      "ca": "Ceràmica feta a mà a la Bisbal d'Empordà des de 1962"
++      "ca": "Ceràmica feta a mà a la Bisbal d'Empordà des de 1962",
++      "en": "Handmade ceramics from La Bisbal d'Empordà since 1962"
+     },
+     "currency": "EUR"
+   },
+@@ -15,15 +16,18 @@
+       "glb": "models/gerro.glb",
+       "name": {
+         "es": "Jarra de La Bisbal",
+-        "ca": "Gerro de la Bisbal"
++        "ca": "Gerro de la Bisbal",
++        "en": "La Bisbal jug"
+       },
+       "kicker": {
+         "es": "Esmalte de goteo · torno",
+-        "ca": "Esmalt de degoteig · torn"
++        "ca": "Esmalt de degoteig · torn",
++        "en": "Drip glaze · wheel-thrown"
+       },
+       "description": {
+         "es": "Jarra torneada a mano con el esmalte de goteo típico de La Bisbal: la parte baja queda en barro cocido y cada pieza tiene su propia línea. Apta para agua, flores o aceite.",
+-        "ca": "Gerro tornejat a mà amb l'esmalt de degoteig típic de la Bisbal: la part baixa queda en terrissa cuita i cada peça té la seva pròpia línia. Apte per a aigua, flors o oli."
++        "ca": "Gerro tornejat a mà amb l'esmalt de degoteig típic de la Bisbal: la part baixa queda en terrissa cuita i cada peça té la seva pròpia línia. Apte per a aigua, flors o oli.",
++        "en": "Thrown by hand and finished in La Bisbal's traditional drip glaze. The lower part is left as bare terracotta, so every piece has its own glaze line. Use it for water, flowers or olive oil."
+       },
+       "dimensions_cm": {
+         "h": 26,
+@@ -35,7 +39,8 @@
+           "id": "gran",
+           "label": {
+             "es": "Grande · 26 cm",
+-            "ca": "Gran · 26 cm"
++            "ca": "Gran · 26 cm",
++            "en": "Large · 26 cm"
+           },
+           "scale": 1,
+           "price": 68
+@@ -44,7 +49,8 @@
+           "id": "petit",
+           "label": {
+             "es": "Pequeña · 18 cm",
+-            "ca": "Petit · 18 cm"
++            "ca": "Petit · 18 cm",
++            "en": "Small · 18 cm"
+           },
+           "scale": 0.7,
+           "price": 44
+@@ -55,7 +61,8 @@
+           "id": "verd",
+           "name": {
+             "es": "Verde Bisbal",
+-            "ca": "Verd Bisbal"
++            "ca": "Verd Bisbal",
++            "en": "Bisbal green"
+           },
+           "swatch": "#3f7f3a",
+           "materials": {
+@@ -69,7 +76,8 @@
+           "id": "mel",
+           "name": {
+             "es": "Miel",
+-            "ca": "Mel"
++            "ca": "Mel",
++            "en": "Honey"
+           },
+           "swatch": "#c47a1c",
+           "materials": {
+@@ -83,7 +91,8 @@
+           "id": "blau",
+           "name": {
+             "es": "Azul cobalto",
+-            "ca": "Blau cobalt"
++            "ca": "Blau cobalt",
++            "en": "Cobalt blue"
+           },
+           "swatch": "#1e4a9a",
+           "materials": {
+@@ -97,7 +106,8 @@
+           "id": "blanc",
+           "name": {
+             "es": "Blanco roto",
+-            "ca": "Blanc trencat"
++            "ca": "Blanc trencat",
++            "en": "Off-white"
+           },
+           "swatch": "#eee6d6",
+           "materials": {
+@@ -115,7 +125,8 @@
+           "normal": "1 0.3 0",
+           "text": {
+             "es": "Pico para servir sin gotear",
+-            "ca": "Broc per servir sense degotar"
++            "ca": "Broc per servir sense degotar",
++            "en": "Lip that pours without dripping"
+           }
+         },
+         {
+@@ -124,7 +135,8 @@
+           "normal": "-1 0 0",
+           "text": {
+             "es": "Asa ancha, cómoda con la mano llena",
+-            "ca": "Nansa ampla, còmoda amb la mà plena"
++            "ca": "Nansa ampla, còmoda amb la mà plena",
++            "en": "Wide handle, easy to hold when full"
+           }
+         },
+         {
+@@ -133,7 +145,8 @@
+           "normal": "0 -0.2 1",
+           "text": {
+             "es": "Base en barro cocido, sin esmaltar",
+-            "ca": "Base de terrissa cuita, sense esmaltar"
++            "ca": "Base de terrissa cuita, sense esmaltar",
++            "en": "Unglazed terracotta base"
+           }
+         }
+       ],
+@@ -148,15 +161,18 @@
+       "glb": "models/cantir.glb",
+       "name": {
+         "es": "Botijo catalán (càntir)",
+-        "ca": "Càntir"
++        "ca": "Càntir",
++        "en": "Càntir (Catalan water jug)"
+       },
+       "kicker": {
+         "es": "Barro poroso · agua fresca",
+-        "ca": "Fang porós · aigua fresca"
++        "ca": "Fang porós · aigua fresca",
++        "en": "Porous clay · cool water"
+       },
+       "description": {
+         "es": "El càntir de siempre: el barro sin esmaltar suda y mantiene el agua fresca en verano. Boca ancha para llenarlo y pitorro fino para beber a chorro.",
+-        "ca": "El càntir de tota la vida: el fang sense esmaltar sua i manté l'aigua fresca a l'estiu. Broc ample per omplir-lo i pitxell fi per beure a galet."
++        "ca": "El càntir de tota la vida: el fang sense esmaltar sua i manté l'aigua fresca a l'estiu. Broc ample per omplir-lo i pitxell fi per beure a galet.",
++        "en": "The classic Catalan càntir: the unglazed clay sweats and keeps water cool in summer. A wide mouth for filling it, and a fine spout that pours a thin stream straight into your mouth."
+       },
+       "dimensions_cm": {
+         "h": 34,
+@@ -168,7 +184,8 @@
+           "id": "2l",
+           "label": {
+             "es": "2 litros",
+-            "ca": "2 litres"
++            "ca": "2 litres",
++            "en": "2 litres"
+           },
+           "scale": 1,
+           "price": 39
+@@ -177,7 +194,8 @@
+           "id": "1l",
+           "label": {
+             "es": "1 litro",
+-            "ca": "1 litre"
++            "ca": "1 litre",
++            "en": "1 litre"
+           },
+           "scale": 0.8,
+           "price": 29
+@@ -188,7 +206,8 @@
+           "id": "natural",
+           "name": {
+             "es": "Barro natural",
+-            "ca": "Fang natural"
++            "ca": "Fang natural",
++            "en": "Natural clay"
+           },
+           "swatch": "#c06a3e",
+           "materials": {
+@@ -203,7 +222,8 @@
+           "id": "blanc",
+           "name": {
+             "es": "Esmaltado blanco",
+-            "ca": "Esmaltat blanc"
++            "ca": "Esmaltat blanc",
++            "en": "White glaze"
+           },
+           "swatch": "#efe9dc",
+           "materials": {
+@@ -218,7 +238,8 @@
+           "id": "verd",
+           "name": {
+             "es": "Esmaltado verde",
+-            "ca": "Esmaltat verd"
++            "ca": "Esmaltat verd",
++            "en": "Green glaze"
+           },
+           "swatch": "#3f7f3a",
+           "materials": {
+@@ -237,7 +258,8 @@
+           "normal": "1 0.6 0",
+           "text": {
+             "es": "Pitorro para beber a chorro",
+-            "ca": "Pitxell per beure a galet"
++            "ca": "Pitxell per beure a galet",
++            "en": "Fine spout: drink without touching it"
+           }
+         },
+         {
+@@ -246,7 +268,8 @@
+           "normal": "-1 0.5 0",
+           "text": {
+             "es": "Boca ancha para llenarlo",
+-            "ca": "Broc ample per omplir-lo"
++            "ca": "Broc ample per omplir-lo",
++            "en": "Wide mouth for filling"
+           }
+         },
+         {
+@@ -255,7 +278,8 @@
+           "normal": "0 0 1",
+           "text": {
+             "es": "Barro poroso: enfría por evaporación",
+-            "ca": "Fang porós: refreda per evaporació"
++            "ca": "Fang porós: refreda per evaporació",
++            "en": "Porous clay: cools by evaporation"
+           }
+         }
+       ],
+@@ -269,15 +293,18 @@
+       "glb": "models/ampolla.glb",
+       "name": {
+         "es": "Aceite Tramuntana 500 ml",
+-        "ca": "Oli Tramuntana 500 ml"
++        "ca": "Oli Tramuntana 500 ml",
++        "en": "Tramuntana olive oil 500 ml"
+       },
+       "kicker": {
+         "es": "Aceite de oliva virgen extra · Alt Empordà",
+-        "ca": "Oli d'oliva verge extra · Alt Empordà"
++        "ca": "Oli d'oliva verge extra · Alt Empordà",
++        "en": "Extra virgin olive oil · Alt Empordà"
+       },
+       "description": {
+         "es": "Aceite de primera prensada en frío de olivos del Alt Empordà. Arbequina suave y afrutada, o Argudell, la variedad autóctona del Empordà, más intensa.",
+-        "ca": "Oli de primera premsada en fred d'oliveres de l'Alt Empordà. Arbequina suau i afruitada, o Argudell, la varietat autòctona de l'Empordà, més intensa."
++        "ca": "Oli de primera premsada en fred d'oliveres de l'Alt Empordà. Arbequina suau i afruitada, o Argudell, la varietat autòctona de l'Empordà, més intensa.",
++        "en": "First cold-pressed oil from olive trees in the Alt Empordà. Choose mild, fruity Arbequina, or Argudell, the Empordà's own native variety, which is more intense."
+       },
+       "dimensions_cm": {
+         "h": 29,
+@@ -289,7 +316,8 @@
+           "id": "500",
+           "label": {
+             "es": "500 ml",
+-            "ca": "500 ml"
++            "ca": "500 ml",
++            "en": "500 ml"
+           },
+           "scale": 1,
+           "price": 14.5
+@@ -300,7 +328,8 @@
+           "id": "arbequina",
+           "name": {
+             "es": "Arbequina",
+-            "ca": "Arbequina"
++            "ca": "Arbequina",
++            "en": "Arbequina"
+           },
+           "swatch": "#f6f0e0",
+           "materials": {
+@@ -321,7 +350,8 @@
+           "id": "argudell",
+           "name": {
+             "es": "Argudell",
+-            "ca": "Argudell"
++            "ca": "Argudell",
++            "en": "Argudell"
+           },
+           "swatch": "#161618",
+           "materials": {
+@@ -346,7 +376,8 @@
+           "normal": "0.819 0 0.574",
+           "text": {
+             "es": "Cosecha 2026, primera prensada en frío",
+-            "ca": "Collita 2026, primera premsada en fred"
++            "ca": "Collita 2026, primera premsada en fred",
++            "en": "2026 harvest, first cold pressing"
+           }
+         },
+         {
+@@ -355,17 +386,20 @@
+           "normal": "0 1 0",
+           "text": {
+             "es": "Tapón antigoteo",
+-            "ca": "Tap antidegoteig"
++            "ca": "Tap antidegoteig",
++            "en": "Drip-free cap"
+           }
+         }
+       ],
+       "variant_label": {
+         "es": "Variedad de oliva",
+-        "ca": "Varietat d'oliva"
++        "ca": "Varietat d'oliva",
++        "en": "Olive variety"
+       },
+       "badge": {
+         "es": "Cosecha 2026 · embotellado en el Empordà",
+-        "ca": "Collita 2026 · embotellat a l'Empordà"
++        "ca": "Collita 2026 · embotellat a l'Empordà",
++        "en": "2026 harvest · bottled in the Empordà"
+       },
+       "camera": {
+         "angles": "-15deg 80deg",
+diff -ruN a/src/config.ts b/src/config.ts
+--- a/src/config.ts	2026-11-25 09:05:20.093316229 +0100
++++ b/src/config.ts	2026-12-03 20:37:21.894699405 +0100
+@@ -1,5 +1,6 @@
+ // Pure configurator logic: no DOM, unit-tested in tests/config.test.ts.
+-export type Lang = "es" | "ca";
++export type Lang = "es" | "ca" | "en";
++export const LANGS: readonly Lang[] = ["es", "ca", "en"];
+ export type L10n = Record<Lang, string>;
+ 
+ export interface MaterialOverride { color?: string; roughness?: number; metallic?: number; texture?: string }
+@@ -37,7 +38,7 @@
+   const p = cat.products.find((x) => x.id === s.product) ?? cat.products[0];
+   const variant = p.variants.some((v) => v.id === s.variant) ? s.variant! : p.variants[0].id;
+   const size = p.sizes.some((z) => z.id === s.size) ? s.size! : p.sizes[0].id;
+-  const lang: Lang = s.lang === "ca" ? "ca" : "es";
++  const lang: Lang = s.lang === "ca" || s.lang === "en" ? s.lang : "es";
+   const qty = Number.isInteger(s.qty) && s.qty! >= 1 && s.qty! <= 20 ? s.qty! : d.qty;
+   return { product: p.id, variant, size, lang, qty };
+ }
+@@ -70,8 +71,10 @@
+   return Math.round(sizeOf(p, s).price * s.qty * 100) / 100;
+ }
+ 
++const LOCALE: Record<Lang, string> = { es: "es-ES", ca: "ca-ES", en: "en-GB" };
++
+ export function formatPrice(n: number, lang: Lang): string {
+-  return new Intl.NumberFormat(lang === "ca" ? "ca-ES" : "es-ES", { style: "currency", currency: "EUR" }).format(n);
++  return new Intl.NumberFormat(LOCALE[lang], { style: "currency", currency: "EUR" }).format(n);
+ }
+ 
+ /** Real-world size of the chosen size option, in cm (rounded). */
+diff -ruN a/src/i18n.ts b/src/i18n.ts
+--- a/src/i18n.ts	2026-11-25 05:25:46.021659612 +0100
++++ b/src/i18n.ts	2026-12-03 20:37:29.116702624 +0100
+@@ -13,6 +13,8 @@
+     copy_code: "Copiar código", tip_drag: "Arrastra para girar · pellizca para acercar",
+     other_products: "Más piezas", height: "alto", width: "ancho", depth: "fondo", from: "desde",
+     demo_banner: "Demo · tienda ficticia · los modelos 3D son nuestros, hechos por script",
++    cart: "Cesta", products: "Productos",
++    meta_desc: "Demo de ficha de producto 3D con realidad aumentada y configurador de esmaltes.",
+   },
+   ca: {
+     nav_shop: "Botiga", nav_workshop: "El taller", nav_contact: "Contacte",
+@@ -26,5 +28,22 @@
+     copy_code: "Copiar el codi", tip_drag: "Arrossega per girar · pessiga per apropar",
+     other_products: "Més peces", height: "alt", width: "ample", depth: "fons", from: "des de",
+     demo_banner: "Demo · botiga fictícia · els models 3D són nostres, fets per script",
++    cart: "Cistella", products: "Productes",
++    meta_desc: "Demo de fitxa de producte 3D amb realitat augmentada i configurador d'esmalts.",
++  },
++  en: {
++    nav_shop: "Shop", nav_workshop: "The workshop", nav_contact: "Contact",
++    colour: "Glaze / finish", size: "Size", qty: "Quantity", add: "Add to basket",
++    added: "Added to basket (demo: nothing is charged)", share: "Copy a link to this configuration",
++    copied: "Link copied", ar: "See it in your home", ar_hint: "On your phone: open it and point at a table or the floor",
++    ar_unavailable: "AR works on Android phones (Chrome) and iPhone (Safari)",
++    measures: "Measure", rotate: "Spin", reset: "Reset", loading: "Loading 3D model…",
++    ship: "Dispatched within 48 h from the workshop · Free collection in La Bisbal", handmade: "Handmade: no two pieces are alike",
++    for_shop: "For your online shop", for_shop_sub: "Paste this into a WooCommerce, Shopify or PrestaShop product page. The options you've chosen go with the code.",
++    copy_code: "Copy code", tip_drag: "Drag to rotate · pinch to zoom",
++    other_products: "More pieces", height: "high", width: "wide", depth: "deep", from: "from",
++    demo_banner: "Demo · fictional shop · the 3D models are ours, generated by script",
++    cart: "Basket", products: "Products",
++    meta_desc: "Demo 3D product page with augmented reality and a glaze configurator.",
+   },
+ };
+diff -ruN a/src/main.ts b/src/main.ts
+--- a/src/main.ts	2026-11-25 09:05:20.087578700 +0100
++++ b/src/main.ts	2026-12-03 20:37:54.207359248 +0100
+@@ -38,6 +38,8 @@
+   const z = sizeOf(p, state);
+   document.documentElement.lang = state.lang;
+   document.querySelectorAll<HTMLElement>("[data-t]").forEach((n) => (n.textContent = t(n.dataset.t!)));
++  document.querySelectorAll<HTMLElement>("[data-t-aria]").forEach((n) => n.setAttribute("aria-label", t(n.dataset.tAria!)));
++  document.querySelector('meta[name="description"]')?.setAttribute("content", t("meta_desc"));
+   document.querySelectorAll<HTMLButtonElement>(".lang button").forEach((b) =>
+     b.classList.toggle("on", b.dataset.lang === state.lang));
+   $("#shop-town").textContent = cat.shop.town;
+@@ -49,6 +51,8 @@
+   $("#price").textContent = formatPrice(total(p, state), state.lang);
+   $("#qty").textContent = String(state.qty);
+   document.title = `${p.name[state.lang]} · ${cat.shop.name}`;
++  mv.alt = p.name[state.lang];
++  if (mv.loaded) $("#ar-note").textContent = mv.canActivateAR ? t("ar_hint") : t("ar_unavailable");
+   document.body.style.setProperty("--accent", v.swatch);
+   document.body.dataset.product = p.id;
+ 
+diff -ruN a/src/styles.css b/src/styles.css
+--- a/src/styles.css	2026-11-25 08:47:13.682003365 +0100
++++ b/src/styles.css	2026-12-03 20:40:03.246572145 +0100
+@@ -146,3 +146,20 @@
+   .stage-tools { left: 50%; transform: translateX(-50%); bottom: 14px; }
+   .stage-tools button { padding: 8px 12px; font-size: 13px; }
+ }
++
++@media (max-width: 420px) {
++  /* phone header: brand + ES·CA·EN pill + basket on one line down to 320 px */
++  .top { gap: 10px; }
++  .brand { gap: 8px; }
++  .brand svg { width: 36px; height: 36px; }
++  .brand b { font-size: 19px; white-space: nowrap; }
++  .tools { gap: 12px; }
++  .lang button { padding: 6px 8px; }
++}
++@media (max-width: 380px) {
++  .brand svg { width: 30px; height: 30px; }
++  .brand b { font-size: 17px; }
++}
++@media (max-width: 339px) {
++  .brand b { white-space: normal; }
++}
+diff -ruN a/tests/config.test.ts b/tests/config.test.ts
+--- a/tests/config.test.ts	2026-11-25 08:52:53.196570659 +0100
++++ b/tests/config.test.ts	2026-12-03 20:38:07.204687359 +0100
+@@ -2,8 +2,9 @@
+ import catalogJson from "../src/catalog.json";
+ import {
+   type Catalog, defaultState, dimensionsCm, embedSnippet, formatPrice, normalize, parseState, productOf,
+-  serializeState, total,
++  LANGS, serializeState, total,
+ } from "../src/config";
++import { T } from "../src/i18n";
+ 
+ const cat = catalogJson as unknown as Catalog;
+ 
+@@ -21,12 +22,24 @@
+     const s = parseState(cat, "?p=ampolla&v=verd&s=gran&lang=fr&q=-4");
+     expect(s).toEqual({ product: "ampolla", variant: "arbequina", size: "500", lang: "es", qty: 1 });
+     expect(parseState(cat, "?p=nope").product).toBe("gerro");
++    expect(parseState(cat, "?lang=xx").lang).toBe("es");
++    expect(parseState(cat, "").lang).toBe("es");
++  });
++
++  it("accepts every supported language from the URL and keeps it in the link", () => {
++    for (const lang of LANGS) {
++      const s = parseState(cat, `?p=ampolla&lang=${lang}`);
++      expect(s.lang).toBe(lang);
++      expect(serializeState(s)).toBe(`?p=ampolla&v=arbequina&s=500&lang=${lang}`);
++    }
+   });
+ 
+   it("prices by size and quantity", () => {
+     const s = normalize(cat, { product: "gerro", size: "petit", qty: 3 });
+     expect(total(productOf(cat, s), s)).toBe(132);
+     expect(formatPrice(14.5, "es").replace(/\s/g, " ")).toBe("14,50 €");
++    expect(formatPrice(14.5, "ca").replace(/\s/g, " ")).toBe("14,50 €");
++    expect(formatPrice(14.5, "en")).toBe("€14.50");
+   });
+ 
+   it("scales real dimensions with the size option", () => {
+@@ -42,14 +55,19 @@
+     expect(html).toContain('scale="0.7 0.7 0.7"');
+     expect(html).toContain('ar-modes="webxr scene-viewer quick-look"');
+     expect(html).toContain("Gerro de la Bisbal — Mel");
++    const en = normalize(cat, { ...s, lang: "en" });
++    expect(embedSnippet(productOf(cat, en), en, "https://shop.example/p/")).toContain('alt="La Bisbal jug — Honey"');
+   });
+ 
+-  it("every product has ES and CA copy and unique ids", () => {
++  it("every product has copy in every language and unique ids", () => {
+     const ids = new Set<string>();
++    for (const lang of LANGS) expect(cat.shop.tagline[lang]).toBeTruthy();
+     for (const p of cat.products) {
+       expect(ids.has(p.id)).toBe(false);
+       ids.add(p.id);
+-      for (const l of [p.name, p.kicker, p.description]) expect(l.es && l.ca).toBeTruthy();
++      const texts = [p.name, p.kicker, p.description, ...p.sizes.map((z) => z.label), ...p.variants.map((v) => v.name),
++        ...p.hotspots.map((h) => h.text), ...(p.variant_label ? [p.variant_label] : []), ...(p.badge ? [p.badge] : [])];
++      for (const l of texts) for (const lang of LANGS) expect(l[lang], `${p.id} ${lang}`).toBeTruthy();
+       for (const v of p.variants) expect(v.swatch).toMatch(/^#[0-9a-f]{6}$/i);
+     }
+   });
+@@ -58,11 +76,21 @@
+ describe("per-product copy overrides", () => {
+   it("non-ceramic products do not claim glaze or handmade, in both languages", () => {
+     const oil = cat.products.find((p) => p.id === "ampolla")!;
+-    for (const lang of ["es", "ca"] as const) {
++    for (const lang of LANGS) {
+       expect(oil.variant_label?.[lang]).toBeTruthy();
+       expect(oil.badge?.[lang]).toBeTruthy();
+-      expect(oil.variant_label?.[lang]).not.toMatch(/esmalt/i);
+-      expect(oil.badge?.[lang]).not.toMatch(/mano|mà/i);
++      expect(oil.variant_label?.[lang]).not.toMatch(/esmalt|glaze/i);
++      expect(oil.badge?.[lang]).not.toMatch(/mano|mà|hand/i);
++    }
++  });
++});
++
++describe("UI strings", () => {
++  it("every language has exactly the same keys as Spanish, none empty", () => {
++    const keys = Object.keys(T.es).sort();
++    for (const lang of LANGS) {
++      expect(Object.keys(T[lang]).sort()).toEqual(keys);
++      for (const k of keys) expect(T[lang][k], `${lang}.${k}`).toBeTruthy();
+     }
+   });
+ });

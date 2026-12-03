@@ -47,8 +47,11 @@ OWNER_EN = {
     "mail_provider": "Cloudflare (email routing) and Google (Gmail)",
 }
 LEGAL_UPDATED = ("3 de diciembre de 2026", "3 de desembre de 2026", "3 December 2026")
-# English description for site/en/manifest.webmanifest (src/static/manifest.webmanifest holds the Spanish one)
-MANIFEST_DESC_EN = "AI solutions, software and 3D websites for businesses. Figueres, Empordà (Spain)."
+# Descriptions for site/ca/ and site/en/manifest.webmanifest (src/static/manifest.webmanifest holds the Spanish one)
+MANIFEST_DESC = {
+    "ca": "Solucions d'IA, programari i webs 3D per a negocis. Figueres, Empordà.",
+    "en": "AI solutions, software and 3D websites for businesses. Figueres, Empordà (Spain).",
+}
 LANGS = ("es", "ca", "en")  # es = site root, the others in a sub-folder named after the language
 
 PAGES = {  # page: ((title es, ca, en), (description es, ca, en))
@@ -286,13 +289,15 @@ def main():
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "".join(rows) + "</urlset>\n"
     )
-    # English web app manifest (/en/manifest.webmanifest, linked from the EN <head>): same app data as the Spanish
-    # one at the root, with English lang/description and an /en/ start URL. Icons point back to the shared assets.
-    man = json.loads((SRC / "static" / "manifest.webmanifest").read_text())
-    man.update(lang="en", description=MANIFEST_DESC_EN, start_url="./", scope="../")
-    for icon in man["icons"]:
-        icon["src"] = "../" + icon["src"]
-    (OUT / "en" / "manifest.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=2) + "\n")
+    # Catalan and English web app manifests (/ca/ and /en/manifest.webmanifest, linked from their <head>): same app
+    # data as the Spanish one at the root, with their own lang/description and start URL. Icons point back to the
+    # shared assets.
+    for lang, desc in MANIFEST_DESC.items():
+        man = json.loads((SRC / "static" / "manifest.webmanifest").read_text())
+        man.update(lang=lang, description=desc, start_url="./", scope="../")
+        for icon in man["icons"]:
+            icon["src"] = "../" + icon["src"]
+        (OUT / lang / "manifest.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=2) + "\n")
     shutil.copy(ROOT / "LICENSES.md", OUT / "LICENSES.md")
     n = sum(1 for _ in OUT.rglob("*.html"))
     todo = [k for k, v in OWNER.items() if v.startswith("[")]
