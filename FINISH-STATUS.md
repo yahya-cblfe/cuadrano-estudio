@@ -5,7 +5,7 @@ Plan and source audit: [FINISH-PLAN.md](FINISH-PLAN.md). Asset licences: [LICENS
 ## Deployed
 
 - Commit `2053e9d` ("Finish: legal pages, 3D walkthroughs, 3D logo, favicons, SEO basics") was pushed to `main`. The Pages workflow run `47071247238` succeeded.
-- A follow-up commit removes the contact form's `action="mailto:…"`. This was found on the live site; see Lighthouse below.
+- Commit `d6907a4` (also deployed successfully) removes the contact form's `action="mailto:…"`. This was found on the live site; see Lighthouse below.
 - DNS, Cloudflare SSL and GitHub Pages `https_enforced` (still `false`) were not changed.
 
 ## Live site checks (https://estudio.cuadrano.com and http://)
@@ -24,11 +24,11 @@ Scores are performance / accessibility / best-practices / SEO.
 
 | Page | Mobile | Desktop |
 |---|---|---|
-| Home (live) | 100 / 100 / 79* / 100 | 100 / 100 / 78* / 100 |
+| Home (live, after fix `d6907a4`) | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | Recorridos 3D (live) | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | Home CA, privacidad, aviso-legal (local) | 98–99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 
-\* On HTTPS, Chrome flags a form whose `action` is `mailto:` as mixed content. The visible form already sends through JavaScript, so the `mailto:` action was only a fallback for browsers without JavaScript. It was removed. Without JavaScript the form is now hidden and the email link next to it is shown instead. This is fixed in the follow-up commit and rechecked below.
+\* The first live run scored best-practices 79 (mobile) / 78 (desktop) on the home page. On HTTPS, Chrome flags a form whose `action` is `mailto:` as mixed content. The visible form already sends through JavaScript, so the `mailto:` action was only a fallback for browsers without JavaScript. It was removed. Without JavaScript the form is now hidden and the email link next to it is shown instead. Fixed in commit `d6907a4`. After the Pages deploy, the live home page scores 100 in every category (table above).
 
 ## What was done
 
