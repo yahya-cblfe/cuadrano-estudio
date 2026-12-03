@@ -1,4 +1,4 @@
-// Pre-deploy QA (run 4): EVERY page, ES + CA, at 1440 and 390 px. Fails (exit 1) on:
+// Pre-deploy QA (run 4, EN since run 7): EVERY page, ES + CA + EN, at 1440 and 390 px. Fails (exit 1) on:
 //  - any <svg> icon rendered larger than 64 px (unless it is an intended illustration: svg.floor or [data-illustration])
 //  - a visible honeypot (form .hp must be off-screen / zero-size)
 //  - console errors or page errors
@@ -12,7 +12,7 @@ import { launch, BASE, sleep } from './pw.mjs';
 const SHOTS = process.argv[2] || '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const pages = readdirSync(new URL('../site', import.meta.url)).filter((f) => f.endsWith('.html'));
-const urls = pages.flatMap((p) => [p, `ca/${p}`]);
+const urls = pages.flatMap((p) => [p, `ca/${p}`, `en/${p}`]);
 const VPS = [['1440', { viewport: { width: 1440, height: 900 } }], ['390', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]];
 const fails = [];
 const checked = new Map();

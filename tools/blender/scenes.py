@@ -382,11 +382,11 @@ def masia():
                    [*t3(-7.9, 4.1)[0::2], *t3(-2.5, 4.8)[0::2]], [*t3(2.5, 4.1)[0::2], *t3(7.9, 4.8)[0::2]],
                    [*t3(-13.4, -9.5)[0::2], *t3(-2.8, -8.9)[0::2]], [*t3(2.8, -9.5)[0::2], *t3(15.4, -8.9)[0::2]]]),
         views=[
-            dict(id='entrada', es='Entrada', ca='Entrada', p=t3(0, -15.5, 0), look=t3(0, 6, 3.0)),
-            dict(id='patio', es='Patio', ca='Pati', p=t3(-4.5, -6.5, 0), look=t3(2, 6, 3)),
-            dict(id='porche', es='Porche', ca='Porxo', p=t3(13.2, 5.2, 0), look=t3(10.2, 12, 1.2)),
-            dict(id='fachada', es='Fachada', ca='Façana', p=t3(5.5, -3.0, 0), look=t3(-1.0, 6, 4.0)),
-            dict(id='jardin', es='Jardín', ca='Jardí', p=t3(12.5, -8.0, 0), look=t3(-6, 3, 2.0)),
+            dict(id='entrada', es='Entrada', ca='Entrada', en='Entrance', p=t3(0, -15.5, 0), look=t3(0, 6, 3.0)),
+            dict(id='patio', es='Patio', ca='Pati', en='Courtyard', p=t3(-4.5, -6.5, 0), look=t3(2, 6, 3)),
+            dict(id='porche', es='Porche', ca='Porxo', en='Porch', p=t3(13.2, 5.2, 0), look=t3(10.2, 12, 1.2)),
+            dict(id='fachada', es='Fachada', ca='Façana', en='Façade', p=t3(5.5, -3.0, 0), look=t3(-1.0, 6, 4.0)),
+            dict(id='jardin', es='Jardín', ca='Jardí', en='Garden', p=t3(12.5, -8.0, 0), look=t3(-6, 3, 2.0)),
         ],
         start='entrada',
     )
@@ -542,10 +542,10 @@ def habitacion():
                    rects=[[*t3(x0, 1.15)[0::2], *t3(x0 + 2.25, -1.15)[0::2]], [*t3(x0, 1.7)[0::2], *t3(x0 + .6, -1.7)[0::2]],
                           [*t3(x1 - 1.15, -.3)[0::2], *t3(x1, -1.7)[0::2]], [*t3(x1 - .65, -1.85)[0::2], *t3(x1, y0)[0::2]]]),
         views=[
-            dict(id='entrada', es='Entrada', ca='Entrada', p=t3(1.2, y0 + .6, Z(0)), look=t3(-1.0, 1.5, Z(1.1))),
-            dict(id='cama', es='Cama', ca='Llit', p=t3(1.4, -.3, Z(0)), look=t3(x0, 0, Z(.8))),
-            dict(id='balcon', es='Balcón', ca='Balcó', p=t3(-.3, y1 + .25, Z(0)), look=t3(-.3, 40, Z(-2.5))),
-            dict(id='ventana', es='Rincón de lectura', ca='Racó de lectura', p=t3(-1.6, -2.4, Z(0)), look=t3(1.2, 3.2, Z(1.0))),
+            dict(id='entrada', es='Entrada', ca='Entrada', en='Entrance', p=t3(1.2, y0 + .6, Z(0)), look=t3(-1.0, 1.5, Z(1.1))),
+            dict(id='cama', es='Cama', ca='Llit', en='Bed', p=t3(1.4, -.3, Z(0)), look=t3(x0, 0, Z(.8))),
+            dict(id='balcon', es='Balcón', ca='Balcó', en='Balcony', p=t3(-.3, y1 + .25, Z(0)), look=t3(-.3, 40, Z(-2.5))),
+            dict(id='ventana', es='Rincón de lectura', ca='Racó de lectura', en='Reading nook', p=t3(-1.6, -2.4, Z(0)), look=t3(1.2, 3.2, Z(1.0))),
         ],
         start='entrada',
     )
@@ -721,11 +721,11 @@ def villa():
                           [*t3(3.5, 5.15)[0::2], *t3(6.3, 4.05)[0::2]], [*t3(2.8, 7.7)[0::2], *t3(6.8, 6.95)[0::2]], [*t3(5.1, -.9)[0::2], *t3(6.9, -2.7)[0::2]],
                           [*t3(-8.6, -9.7)[0::2], *t3(-1.7, -10.2)[0::2]], [*t3(1.7, -9.7)[0::2], *t3(8.6, -10.2)[0::2]]]),
         views=[
-            dict(id='llegada', es='Llegada', ca='Arribada', p=t3(0, -18, 0), look=t3(0, 4, 2.5)),
-            dict(id='piscina', es='Piscina', ca='Piscina', p=t3(6.5, -9.0, 0), look=t3(-4, -4, .2)),
-            dict(id='salon', es='Salón', ca='Saló', p=t3(-.3, 1.3, 0), look=t3(-5, 5, 1.0)),
-            dict(id='cocina', es='Cocina', ca='Cuina', p=t3(2.0, 2.2, 0), look=t3(6, 6.5, 1.0)),
-            dict(id='jardin', es='Jardín', ca='Jardí', p=t3(-13.5, -13.0, 0), look=t3(0, 2, 2.5)),
+            dict(id='llegada', es='Llegada', ca='Arribada', en='Arrival', p=t3(0, -18, 0), look=t3(0, 4, 2.5)),
+            dict(id='piscina', es='Piscina', ca='Piscina', en='Pool', p=t3(6.5, -9.0, 0), look=t3(-4, -4, .2)),
+            dict(id='salon', es='Salón', ca='Saló', en='Living room', p=t3(-.3, 1.3, 0), look=t3(-5, 5, 1.0)),
+            dict(id='cocina', es='Cocina', ca='Cuina', en='Kitchen', p=t3(2.0, 2.2, 0), look=t3(6, 6.5, 1.0)),
+            dict(id='jardin', es='Jardín', ca='Jardí', en='Garden', p=t3(-13.5, -13.0, 0), look=t3(0, 2, 2.5)),
         ],
         start='llegada',
     )

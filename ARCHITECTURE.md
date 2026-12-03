@@ -8,7 +8,7 @@ Goal: a premium, trustworthy marketing site for **Cuadrano Estudio**, the local 
 |---|---|---|
 | Output | **Plain static files** in `site/` (HTML, one CSS file, small ES modules, media) | No server, no database, no secrets. Any static host serves it, and Cloudflare Pages serves it as-is with no build command. Static HTML is the fastest thing to first paint and is fully indexable. |
 | Authoring | `src/` templates + **`tools/build.py`** (Python 3 stdlib only) → `site/` | The pages share a header, footer and head. A ~150-line generator removes that duplication without adding npm, a framework or a lock file. Re-running it rebuilds everything, and the built `site/` is committed so deploy needs no build step. |
-| Languages | Each text is written inline as `[[es‖ca]]` in the template. The build writes Spanish to `site/` and Catalan to `site/ca/` | Two real static pages per URL (good for SEO, `hreflang`, no flash of the wrong language, works without JS). The toggle is a plain link to the same page in the other language. Authoring both languages side by side keeps them in sync, which is the cheap part of "offer Català if cheap". |
+| Languages | Each text is written inline as `[[es‖ca‖en]]` in the template (English added in run 7, see EN-STATUS.md; the build rejects markers without all three). The build writes Spanish to `site/`, Catalan to `site/ca/` and English to `site/en/` | Two real static pages per URL (good for SEO, `hreflang`, no flash of the wrong language, works without JS). The toggle is a plain link to the same page in the other language. Authoring both languages side by side keeps them in sync, which is the cheap part of "offer Català if cheap". |
 | Paths | **Relative URLs only** (`./`, `../`), no absolute `/` | The same build works at the domain root (`estudio.cuadrano.com/`) and under a sub-path (`cuadrano.com/estudio/`). No base-path configuration is needed for either. |
 | 3D | **Three.js r170** (MIT), vendored from `demos-leads-20261201/site/vendor`, used only by the hero module. The hero code follows the `site2/` core patterns: capped-DPR renderer, `RoomEnvironment` reflections with no HDRI download, a GLB loader with a procedural fallback, `fitModel`, and a render loop that pauses off-screen | This is the same tested core as the 48 lead demos. Nothing is fetched from a CDN, so the site works offline in front of a client. |
 | 3D models | 4 small **CC0 / own-work GLBs** from `demos-leads-20261201/assets/models` (tooth, wine glass, lemon, ball; ≈ 1.5 MB total). Each one stands for a sector we serve | They are already licence-checked and listed in `LICENSES.md`, and they are already optimised (1k textures, no Draco). The credits are carried over into `site/LICENSES.md` and the footer. |
@@ -39,7 +39,7 @@ The risk for mobile Lighthouse is the 3D. Three.js is about 690 KB minified, and
 - `camara-mesas.html`: the table-occupancy camera, built privacy-first (nothing stored).
 - `privacidad.html`: the privacy notice for this website (no cookies, mailto only) and how we treat data in our services.
 - `LICENSES.md`, `robots.txt`, `sitemap.xml`, `404.html`, `_headers` (Cloudflare Pages caching and security headers).
-- Everything above is mirrored under `ca/`.
+- Everything above is mirrored under `ca/` and `en/` (same file names; the header switcher is ES · CA · EN).
 
 ## 4. Content rules (from the brief)
 

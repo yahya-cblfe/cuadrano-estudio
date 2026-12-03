@@ -58,9 +58,10 @@ h1,h2,h3{font-family:var(--display);font-weight:500;letter-spacing:-.03em;line-h
 .nav a:hover,.nav a[aria-current]{color:var(--text);background:rgba(255,255,255,.05)}
 @media (max-width:1120px){.nav a{padding:10px 8px;font-size:14px}.topbar-in{gap:18px}}
 .topbar-end{display:flex;align-items:center;gap:12px}
-.lang{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:3px;text-decoration:none;font:600 12px/1 var(--display);letter-spacing:.06em}
-.lang span{padding:7px 9px;border-radius:999px;color:var(--muted)}
-.lang span[aria-current]{background:var(--text);color:var(--ink)}
+.lang{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:3px;font:600 12px/1 var(--display);letter-spacing:.06em}
+.lang a{padding:7px 9px;border-radius:999px;color:var(--muted);text-decoration:none}
+.lang a:hover{color:var(--text)}
+.lang a[aria-current]{background:var(--text);color:var(--ink)}
 @media (max-width:900px){.nav{display:none}.topbar-end{margin-left:auto}}
 @media (max-width:430px){.brand-name{font-size:16px}.topbar-end .btn-sm{display:none}.topbar-in{gap:12px}}
 
@@ -532,6 +533,11 @@ html:not(.js) .form[data-mailto]{display:none}
   .topbar-end{margin-left:auto}
 }
 @media (max-width:430px){.topbar-end .btn-sm{display:none}}
+/* run 7 (ES · CA · EN): nav labels never wrap; on desktop the logo is the home link, and the top-bar CTA
+   gives way to the nav below 1240px (the nav still has Contact) so three languages fit in one row */
+.nav a{white-space:nowrap}
+@media (min-width:1041px){.nav .nav-home{display:none}}
+@media (min-width:1041px) and (max-width:1240px){.topbar-end .btn-sm{display:none}}
 
 /* service cards (home) */
 .scards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}

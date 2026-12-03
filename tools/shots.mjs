@@ -4,7 +4,7 @@ import { launch, BASE, sleep } from './pw.mjs';
 const OUT = process.argv[2] || 'screenshots';
 mkdirSync(OUT, { recursive: true });
 const NAMES = ['index', 'soluciones-ia', 'webs-3d', 'recorridos-3d', 'recepcionista-ia', 'camara-mesas', 'privacidad', 'aviso-legal', 'cookies', 'creditos', '404'];
-const PAGES = NAMES.flatMap((n) => { const f = n === 'index' ? '' : `${n}.html`; return [[`es-${n}`, `/${f}`], [`ca-${n}`, `/ca/${f}`]]; });
+const PAGES = NAMES.flatMap((n) => { const f = n === 'index' ? '' : `${n}.html`; return [[`es-${n}`, `/${f}`], [`ca-${n}`, `/ca/${f}`], [`en-${n}`, `/en/${f}`]]; });
 const VPS = { w1440: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, w768: { viewport: { width: 768, height: 1024 }, deviceScaleFactor: 1, hasTouch: true }, w390: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 import { execFileSync } from 'node:child_process';
 // Full-page capture by scrolling one viewport at a time and stitching with ImageMagick

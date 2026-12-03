@@ -6,6 +6,7 @@ import * as THREE from './vendor/three.module.min.js';
 const BASE = new URL('.', import.meta.url).href;
 const T = {
   es: { rooms: 'Estancias', day: 'Día', dusk: 'Atardecer', full: 'Pantalla completa', exit: 'Salir', help: 'Arrastra para mirar · rueda o pellizco para acercar' },
+  en: { rooms: 'Rooms', day: 'Day', dusk: 'Dusk', full: 'Full screen', exit: 'Exit', help: 'Drag to look around · scroll or pinch to zoom' },
   ca: { rooms: 'Estances', day: 'Dia', dusk: 'Capvespre', full: 'Pantalla completa', exit: 'Sortir', help: 'Arrossega per mirar · roda o pessic per apropar' },
 };
 

@@ -46,7 +46,7 @@ export default {
       if (wantsJson) return json(body, status, cors);
       // no-JS form post: send the visitor back to the page; #form-ok / #form-invalid / #form-error
       // are static notes in the form that CSS :target reveals (no JS needed to see the result)
-      const lang = body.lang === 'ca' ? 'ca/' : '';
+      const lang = body.lang === 'ca' || body.lang === 'en' ? `${body.lang}/` : '';
       const flag = body.ok ? 'ok' : body.error === 'validation' ? 'invalid' : 'error';
       return Response.redirect(`${allowed}/${lang}#form-${flag}`, 303);
     };
@@ -59,7 +59,7 @@ export default {
     if (raw.length > MAX_BODY) return reply(413, { ok: false, error: 'too_large' });
     let data;
     try { data = parseBody(raw, request.headers.get('Content-Type') || ''); } catch { return reply(400, { ok: false, error: 'bad_body' }); }
-    const lang = data.lang === 'ca' ? 'ca' : 'es';
+    const lang = data.lang === 'ca' || data.lang === 'en' ? data.lang : 'es';
 
     // ---- honeypot: humans never see the "web" field; bots that fill it get a fake success
     if (str(data.web)) {
@@ -107,7 +107,7 @@ export default {
     }
     const L = lang === 'ca'
       ? { h: 'Nova consulta des del web (CA)', n: 'Nom', b: 'Negoci', t: 'Tipus', c: 'Contacte', i: "M'interessa", m: 'Missatge' }
-      : { h: 'Nueva consulta desde la web (ES)', n: 'Nombre', b: 'Negocio', t: 'Tipo', c: 'Contacto', i: 'Me interesa', m: 'Mensaje' };
+      : { h: `Nueva consulta desde la web (${lang.toUpperCase()})`, n: 'Nombre', b: 'Negocio', t: 'Tipo', c: 'Contacto', i: 'Me interesa', m: 'Mensaje' };
     const text = [
       L.h, '',
       `${L.n}: ${f.nombre}`,

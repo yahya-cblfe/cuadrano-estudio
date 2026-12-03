@@ -1,10 +1,10 @@
-// Full-site QA (local server, SwiftShader): every ES/CA page on desktop + mobile.
+// Full-site QA (local server, SwiftShader): every ES/CA/EN page on desktop + mobile.
 // Checks: console/page errors, failed requests, third-party requests, horizontal overflow, cookies + storage,
 // every internal link and #anchor, the contact form (consent required, mailto fallback), and the 3D walkthroughs
 // (load on click, move, day/night, exit). Usage: node tools/check.mjs   (needs ./serve-local.sh)
 import { launch, BASE, sleep } from './pw.mjs';
 const PAGES = ['', 'soluciones-ia.html', 'webs-3d.html', 'recorridos-3d.html', 'recepcionista-ia.html', 'camara-mesas.html', 'privacidad.html', 'aviso-legal.html', 'cookies.html', 'creditos.html', '404.html', 'visor-3d.html'];
-const URLS = PAGES.flatMap((p) => [`/${p}`, `/ca/${p}`]);
+const URLS = PAGES.flatMap((p) => [`/${p}`, `/ca/${p}`, `/en/${p}`]);
 const VPS = { desktop: { viewport: { width: 1440, height: 900 } }, mobile: { viewport: { width: 360, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 const origin = new URL(BASE).origin;
 const problems = [], notes = [];
@@ -79,7 +79,7 @@ notes.push(`internal links checked: ${[...links.keys()].filter((h) => h.startsWi
     if (r.request().method() === 'POST') posted = JSON.parse(r.request().postData() || '{}');
     await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type,accept' }, body: '{"ok":true}' });
   });
-  for (const lang of ['', 'ca/']) {
+  for (const lang of ['', 'ca/', 'en/']) {
     nav = null; posted = null;
     await p.goto(`${BASE}/${lang}#contacto`, { waitUntil: 'load' });
     const ep = await p.getAttribute('.form', 'data-endpoint');
@@ -102,24 +102,26 @@ notes.push(`internal links checked: ${[...links.keys()].filter((h) => h.startsWi
 // ---- 3D viewer (visor-3d.html?s=…): no GLB before opening, walk + night + exit for villa/masia, rooms + dusk for casa
 for (const [vp, opts] of Object.entries(VPS)) {
   const ctx = await b.newContext(opts);
+  // the cookie banner (GA4 consent) would cover the viewer controls: answer it up front for these pages
+  await ctx.addInitScript(() => { try { localStorage.setItem('cq-consent', 'denied'); } catch {} });
   { const p = await ctx.newPage(); const glbs = []; p.on('request', (r) => { if (r.url().endsWith('.glb')) glbs.push(r.url()); });
     await p.goto(`${BASE}/recorridos-3d.html`, { waitUntil: 'load' }); await sleep(800);
     if (glbs.length) problems.push(`${vp} recorridos: GLB requested on the listing page`);
     const n = await p.$$eval('a[href*="visor-3d.html?s="]', (as) => as.length);
     if (n < 3) problems.push(`${vp} recorridos: only ${n} "Ver en 3D" links`);
     await p.close(); }
-  for (const id of ['villa', 'masia', 'casa']) {
+  for (const [lp, id] of [['', 'villa'], ['', 'masia'], ['', 'casa'], ['en/', 'villa'], ['en/', 'casa']]) {
     const p = await ctx.newPage();
     const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
     p.on('response', (r) => { if (r.status() >= 400) errs.push(`HTTP ${r.status()} ${r.url()}`); });
-    await p.goto(`${BASE}/visor-3d.html?s=${id}`, { waitUntil: 'load' });
+    await p.goto(`${BASE}/${lp}visor-3d.html?s=${id}`, { waitUntil: 'load' });
     const live = await p.waitForSelector('.walk-stage.live', { timeout: 120000 }).then(() => true).catch(() => { problems.push(`${vp} visor ${id}: never became live`); return false; });
     if (!live) { await p.close(); continue; }
     if (id === 'casa') {
       await p.click('.pano-rooms .walk-chip >> nth=1'); await sleep(1500);
       await p.click('.walk-dn'); await sleep(1500);
-      await p.screenshot({ path: `/tmp/qa-visor-${vp}-${id}.png` });
-      notes.push(`${vp} visor casa: live, room + dusk ok`);
+      await p.screenshot({ path: `/tmp/qa-visor-${vp}-${lp.replace("/", "")}${id}.png` });
+      notes.push(`${vp} visor ${lp}casa: live, room + dusk ok`);
     } else {
       const before = await p.evaluate(() => { const w = document.querySelector('.walk-stage').__walk; return [w.pos.x, w.pos.z]; });
       if (vp === 'desktop') { await p.focus('.walk-canvas'); await p.keyboard.down('KeyW'); await sleep(2500); await p.keyboard.up('KeyW'); }
@@ -134,8 +136,8 @@ for (const [vp, opts] of Object.entries(VPS)) {
       if (moved < 0.25) problems.push(`${vp} visor ${id}: did not move (${moved.toFixed(2)} m)`);
       if (!after[2]) problems.push(`${vp} visor ${id}: ended outside walkable area`);
       await p.click('.walk-dn'); await sleep(200);
-      await p.screenshot({ path: `/tmp/qa-visor-${vp}-${id}.png` });
-      notes.push(`${vp} visor ${id}: live, moved ${moved.toFixed(2)} m, night ok`);
+      await p.screenshot({ path: `/tmp/qa-visor-${vp}-${lp.replace("/", "")}${id}.png` });
+      notes.push(`${vp} visor ${lp}${id}: live, moved ${moved.toFixed(2)} m, night ok`);
     }
     await Promise.all([p.waitForURL(/recorridos-3d\.html#/, { timeout: 10000 }).catch(() => problems.push(`${vp} visor ${id}: exit did not return`)), p.click('.walk-tools .walk-ico >> nth=-1')]);
     for (const e of errs) problems.push(`${vp} visor ${id}: ${e}`);

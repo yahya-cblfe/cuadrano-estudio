@@ -4,7 +4,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // every film ships as H.264 .mp4 + VP9 .webm (smaller); take the WebM where the browser plays it
 const webm = (() => { try { return document.createElement('video').canPlayType('video/webm; codecs="vp9"') === 'probably'; } catch { return false; } })();
 const vsrc = (u) => (webm && u ? u.replace(/\.mp4(\?|$)/, '.webm$1') : u);
-const ca = document.documentElement.lang === 'ca';
+const LANG = ['ca', 'en'].includes(document.documentElement.lang) ? document.documentElement.lang : 'es';
+const ca = LANG === 'ca';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- top bar becomes solid after scrolling
@@ -81,7 +82,16 @@ if (form) {
   const btn = $('button[type=submit]', form);
   const contact = form.elements.contacto;
   const MAIL = 'estudio@cuadrano.com';
-  const L = ca
+  const L = LANG === 'en'
+    ? { s: 'Enquiry from the website', n: 'Name', b: 'Business', t: 'Type', c: 'Contact', i: 'Interested in', m: 'Message',
+        opened: 'Your email app should have opened. If it didn\'t, write to us at estudio@cuadrano.com.',
+        sending: 'Sending…', ok: 'Received! We\'ll reply within 24 hours.',
+        err: 'We couldn\'t send your message. Please try again or email us directly: ',
+        rate: 'You\'ve sent several messages in a row. Please wait a few minutes or email us directly: ',
+        invalid: 'Please check: ', badContact: 'Enter a phone number (at least 9 digits) or a valid email address.',
+        consentL: 'Privacy', consentY: 'I have read and accept the privacy policy',
+        f: { nombre: 'your name', negocio: 'the business', tipo: 'the type of business', contacto: 'the phone or email', mensaje: 'the message (max. 3,000 characters)', consent: 'the privacy checkbox' } }
+    : ca
     ? { s: 'Consulta des del web', n: 'Nom', b: 'Negoci', t: 'Tipus', c: 'Contacte', i: "M'interessa", m: 'Missatge',
         opened: "S'ha obert el teu programa de correu. Si no s'obre, escriu-nos a estudio@cuadrano.com.",
         sending: 'Enviant…', ok: 'Rebut! Et responem en menys de 24 h.',
@@ -178,7 +188,9 @@ if (hv && !reduced && !navigator.connection?.saveData) {
 const SCN = $('#viewer-scenes') ? JSON.parse($('#viewer-scenes').textContent) : null;
 const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 const coarse = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-const VW = ca
+const VW = LANG === 'en'
+  ? { load: 'Loading…', pct: 'Loading the model', fail: 'This device can\'t display the 3D view. Here is an image of the scene instead.' }
+  : ca
   ? { load: 'Carregant…', pct: 'Carregant el model', fail: "Aquest dispositiu no pot mostrar el 3D. Aquí tens una imatge de l'escena." }
   : { load: 'Cargando…', pct: 'Cargando el modelo', fail: 'Este dispositivo no puede mostrar el 3D. Aquí tienes una imagen de la escena.' };
 function viewerFallback(stage, sc) {
@@ -192,11 +204,11 @@ async function mountViewer(stage, id) {
   const sc = SCN[id], msg = $('[data-walk-load]', stage);
   if (!hasGL || (navigator.deviceMemory ?? 8) <= 2) { viewerFallback(stage, sc); return null; }
   msg.hidden = false; msg.textContent = VW.load; stage.classList.add('loading');
-  const lang = ca ? 'ca' : 'es';
+  const lang = LANG;
   try {
     const v = sc.kind === 'pano'
-      ? await import('./pano360.js?v=807413e604').then((m) => m.mountPano(stage, { rooms: sc.rooms, lang, mobile: coarse }))
-      : await import('./walk3d.js?v=807413e604').then((m) => m.mountWalk(stage, { id, lang, mobile: coarse, onProgress: (f) => { msg.textContent = `${VW.pct} · ${Math.round(f * 100)} %`; } }));
+      ? await import('./pano360.js?v=3b6b7992c8').then((m) => m.mountPano(stage, { rooms: sc.rooms, lang, mobile: coarse }))
+      : await import('./walk3d.js?v=3b6b7992c8').then((m) => m.mountWalk(stage, { id, lang, mobile: coarse, onProgress: (f) => { msg.textContent = `${VW.pct} · ${Math.round(f * 100)} %`; } }));
     msg.hidden = true; stage.classList.remove('loading'); stage.classList.add('live');
     stage.querySelector('canvas')?.focus({ preventScroll: true });
     return v;

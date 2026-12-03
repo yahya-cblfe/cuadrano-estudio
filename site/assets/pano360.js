@@ -6,6 +6,7 @@ import * as THREE from './vendor/three.module.min.js';
 const BASE = new URL('.', import.meta.url).href;
 const T = {
   es: { rooms: 'Estancias', day: 'Día', dusk: 'Atardecer', full: 'Pantalla completa', exit: 'Salir', help: 'Arrastra para mirar · rueda o pellizco para acercar' },
+  en: { rooms: 'Rooms', day: 'Day', dusk: 'Dusk', full: 'Full screen', exit: 'Exit', help: 'Drag to look around · scroll or pinch to zoom' },
   ca: { rooms: 'Estances', day: 'Dia', dusk: 'Capvespre', full: 'Pantalla completa', exit: 'Sortir', help: 'Arrossega per mirar · roda o pessic per apropar' },
 };
 
@@ -34,7 +35,7 @@ export async function mountPano(host, { rooms, lang = 'es', mobile = false } = {
     return cache.get(url);
   };
   let yaw = rooms[0].yaw ?? 0, pitch = 0, fov = camera.fov, room = rooms[0], light = 'day', dirty = true, idle = true;
-  const url = (r, l) => `${BASE}${r.path}/${l}_a_${res}.webp?v=0f7e2421`;
+  const url = (r, l) => `${BASE}${r.path}/${l}_a_${res}.webp?v=a11cd1ca`;
   async function show(r, l) {
     room = r; light = l;
     const t = await load(url(r, l));

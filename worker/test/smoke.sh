@@ -37,6 +37,8 @@ s=$(post 10.0.0.4 $O '{"nombre":"Prova","negocio":"Celler","contacto":"+34 600 0
 s=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$BASE/contact" -H "CF-Connecting-IP: 10.0.0.5" -H "Origin: $O" \
   --data-urlencode nombre=Prova --data-urlencode negocio=Hotel --data-urlencode contacto=a@b.cat --data-urlencode interes=A --data-urlencode interes=B --data-urlencode privacidad=1 --data-urlencode lang=ca)
 check "no-JS form post redirects (ca)" "303 $O/ca/#form-error" "$s" ""
+s=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$BASE/contact" -H "CF-Connecting-IP: 10.0.0.6" -H "Origin: $O" --data-urlencode nombre= --data-urlencode lang=en)
+check "no-JS form post redirects (en)" "303 $O/en/#form-invalid" "$s" ""
 s=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$BASE/contact" -H "CF-Connecting-IP: 10.0.0.5" -H "Origin: $O" --data-urlencode nombre= --data-urlencode lang=es)
 check "no-JS invalid redirects (es)" "303 $O/#form-invalid" "$s" ""
 # rate limit: same IP, 6 valid submissions within a minute → the 6th is 429

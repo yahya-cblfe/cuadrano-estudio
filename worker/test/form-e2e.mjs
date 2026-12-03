@@ -17,7 +17,7 @@ const fill = async (p, contact = 'prueba@example.com') => {
 };
 const status = (p) => p.$eval('[data-status]', (e) => ({ t: e.textContent, s: e.dataset.state, a: e.querySelector('a')?.getAttribute('href') || '' }));
 
-for (const [path, lang] of [['/', 'es'], ['/ca/', 'ca']]) {
+for (const [path, lang] of [['/', 'es'], ['/ca/', 'ca'], ['/en/', 'en']]) {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
@@ -49,7 +49,7 @@ for (const [path, lang] of [['/', 'es'], ['/ca/', 'ca']]) {
   await p.click('form button[type=submit]');
   await p.waitForFunction(() => document.querySelector('[data-status]').dataset.state === 'ok', null, { timeout: 5000 }).catch(() => {});
   s = await status(p);
-  const want = lang === 'ca' ? 'Rebut! Et responem en menys de 24 h.' : '¡Recibido! Te contestamos en menos de 24 h.';
+  const want = { ca: 'Rebut! Et responem en menys de 24 h.', en: 'Received! We\'ll reply within 24 hours.' }[lang] || '¡Recibido! Te contestamos en menos de 24 h.';
   ok(`${lang} success message`, s.t === want, s.t);
   ok(`${lang} form reset after success`, (await p.inputValue('#f-name')) === '');
 
@@ -62,7 +62,7 @@ for (const [path, lang] of [['/', 'es'], ['/ca/', 'ca']]) {
   await p.click('form button[type=submit]');
   await p.waitForFunction(() => document.querySelector('[data-status]').dataset.state === 'error', null, { timeout: 5000 }).catch(() => {});
   s = await status(p);
-  ok(`${lang} 429 → rate-limit message`, /seguidos|seguits/.test(s.t) && s.a.startsWith('mailto:'), s.t);
+  ok(`${lang} 429 → rate-limit message`, /seguidos|seguits|in a row/.test(s.t) && s.a.startsWith('mailto:'), s.t);
 
   // e) network failure → error + fallback
   await p.unroute('**/contact');
@@ -71,7 +71,7 @@ for (const [path, lang] of [['/', 'es'], ['/ca/', 'ca']]) {
   await p.click('form button[type=submit]');
   await p.waitForFunction(() => document.querySelector('[data-status]').dataset.state === 'error', null, { timeout: 5000 }).catch(() => {});
   s = await status(p);
-  ok(`${lang} network error → message + mailto`, /No hem|No hemos/.test(s.t) && s.a.startsWith('mailto:'), s.t);
+  ok(`${lang} network error → message + mailto`, /No hem|No hemos|couldn't send/.test(s.t) && s.a.startsWith('mailto:'), s.t);
   ok(`${lang} no page errors`, errs.length === 0, errs.join(' | '));
   if (lang === 'es') await p.screenshot({ path: '/tmp/form-error.png', clip: await (await p.$('form')).boundingBox() });
   await ctx.close();

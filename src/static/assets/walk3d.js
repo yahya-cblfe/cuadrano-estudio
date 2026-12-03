@@ -10,6 +10,7 @@ import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 const BASE = new URL('.', import.meta.url).href;
 const T = {
   es: { help: 'Arrastra para mirar · camina con el joystick o tocando el suelo', helpK: 'Arrastra para mirar · WASD o flechas para caminar · clic en el suelo para ir', fwd: 'Avanzar', back: 'Retroceder', left: 'Girar a la izquierda', right: 'Girar a la derecha', day: 'Día', night: 'Noche', full: 'Pantalla completa', exit: 'Salir del recorrido', views: 'Puntos de vista', map: 'Plano: toca para ir a ese punto', loading: 'Cargando el modelo…' },
+  en: { help: 'Drag to look around · walk with the joystick or tap the floor', helpK: 'Drag to look around · WASD or arrow keys to walk · click the floor to go there', fwd: 'Forward', back: 'Back', left: 'Turn left', right: 'Turn right', day: 'Day', night: 'Night', full: 'Full screen', exit: 'Exit the walkthrough', views: 'Viewpoints', map: 'Floor plan: tap to go to this spot', loading: 'Loading the model…' },
   ca: { help: 'Arrossega per mirar · camina amb el joystick o tocant el terra', helpK: 'Arrossega per mirar · WASD o fletxes per caminar · clic al terra per anar-hi', fwd: 'Avançar', back: 'Retrocedir', left: 'Girar a l\'esquerra', right: 'Girar a la dreta', day: 'Dia', night: 'Nit', full: 'Pantalla completa', exit: 'Sortir del recorregut', views: 'Punts de vista', map: 'Plànol: toca per anar a aquest punt', loading: 'Carregant el model…' },
 };
 

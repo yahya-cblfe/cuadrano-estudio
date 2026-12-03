@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+(function(){var K='cq-consent',c=null;try{c=localStorage.getItem(K)}catch(e){}
+function load(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-8R8GDLNQ2C';document.head.appendChild(s);gtag('js',new Date());gtag('config','G-8R8GDLNQ2C',{anonymize_ip:true})}
+function grant(){gtag('consent','update',{analytics_storage:'granted'});load()}
+function save(v){try{localStorage.setItem(K,v)}catch(e){}}
+window.cqConsentReset=function(){try{localStorage.removeItem(K)}catch(e){}location.reload()};
+if(c==='granted'){grant()}else if(c!=='denied'){
+document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.className='cc';b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookies');
+b.innerHTML='<p>We use analytics cookies (Google Analytics) to understand how the site is used, only if you accept. <a href="cookies.html">Learn more</a></p><div class="cc-b"><button type="button" data-r>Reject</button><button type="button" data-a>Accept</button></div>';
+b.querySelector('[data-a]').onclick=function(){save('granted');grant();b.remove()};
+b.querySelector('[data-r]').onclick=function(){save('denied');b.remove()};
+document.body.appendChild(b)})}})();
+</script>
+<script>document.documentElement.classList.add('js')</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D viewer · Cuadrano Estudio</title>
+<meta name="description" content="Interactive 3D walkthrough of a concept made by Cuadrano Estudio.">
+<link rel="canonical" href="https://estudio.cuadrano.com/en/visor-3d.html">
+<link rel="alternate" hreflang="es" href="https://estudio.cuadrano.com/visor-3d.html">
+<link rel="alternate" hreflang="ca" href="https://estudio.cuadrano.com/ca/visor-3d.html">
+<link rel="alternate" hreflang="en" href="https://estudio.cuadrano.com/en/visor-3d.html">
+<link rel="alternate" hreflang="x-default" href="https://estudio.cuadrano.com/visor-3d.html">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cuadrano Estudio">
+<meta property="og:title" content="3D viewer · Cuadrano Estudio">
+<meta property="og:description" content="Interactive 3D walkthrough of a concept made by Cuadrano Estudio.">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://estudio.cuadrano.com/en/visor-3d.html">
+<meta property="og:image" content="https://estudio.cuadrano.com/assets/og.jpg?v=f558af42">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cuadrano Estudio · AI solutions, software and 3D websites">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../assets/brand/favicon.svg?v=677f1936" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png?v=e6ff8941">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" href="../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css?v=94c4ce2a">
+
+<meta name="robots" content="noindex">
+</head>
+<body class="viewer-page">
+<main id="main" class="viewer" data-viewer data-back="recorridos-3d.html">
+  <h1 class="sr">3D viewer</h1>
+  <div class="walk-stage">
+    <p class="walk-load" data-walk-load hidden></p>
+  </div>
+</main>
+<div class="viewer-bar">
+  <a class="btn btn-sm btn-glass" href="recorridos-3d.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Walkthroughs</a>
+  <span class="viewer-title" data-viewer-title>3D viewer</span>
+</div>
+<script type="application/json" id="viewer-scenes">{
+  "casa": {"kind": "pano", "title": "Empordà house (concept)", "poster": "../assets/casa/01_exterior_dusk_1920.webp?v=a785de98",
+    "desc": "Four rooms in 360°, rendered in Cycles: porch, living room and kitchen, entrance hall and bedroom.",
+    "rooms": [
+      {"id": "porche", "es": "Porche", "ca": "Porxo", "en": "Porch", "path": "casa/pano/porche"},
+      {"id": "salon", "es": "Salón y cocina", "ca": "Sala i cuina", "en": "Living room and kitchen", "path": "casa/pano/salon"},
+      {"id": "entrada", "es": "Recibidor", "ca": "Rebedor", "en": "Entrance hall", "path": "casa/pano/entrada"},
+      {"id": "dormitorio", "es": "Dormitorio", "ca": "Dormitori", "en": "Bedroom", "path": "casa/pano/dormitorio"}
+    ]},
+  "villa": {"kind": "walk", "title": "Villa with pool (concept)", "poster": "../assets/walk/villa-hero.webp?v=7587432f",
+    "desc": "Walk freely through the garden, the pool and the ground floor, by day or by night (a model of about 3 MB)."},
+  "masia": {"kind": "walk", "title": "Empordà farmhouse (concept)", "poster": "../assets/walk/masia-hero.webp?v=dbf2889f",
+    "desc": "Walk freely through the entrance, the courtyard and the porch, by day or by night (a model of about 3 MB)."}
+}
+</script>
+<noscript><p style="padding:90px 20px;text-align:center">The 3D viewer needs JavaScript. <a href="recorridos-3d.html">See the walkthrough images</a>.</p></noscript>
+<script type="module" src="../assets/site.js?v=516467e3"></script>
+</body>
+</html>
