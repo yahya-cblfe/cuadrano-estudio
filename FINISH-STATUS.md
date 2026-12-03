@@ -47,3 +47,61 @@ Status: needs Yahya (list)
 1. Fill in the legal data in `tools/build.py` → `OWNER`: full name, NIF, postal address, and the company that hosts the estudio@cuadrano.com mailbox. Then run `python3 tools/build.py` and push. Until then, Aviso legal and Privacidad show the visible placeholders `[NOMBRE TITULAR]`, `[NIF]`, `[DIRECCIÓN]` and `[PROVEEDOR DE CORREO]`.
 2. Deploy the contact-form Worker following FORM-STATUS.md, then set `FORM_ENDPOINT`. Until then the form opens the visitor's mail app.
 3. Optional: choose the profile logo. `LOGO-pfp.png` is now the new isometric mark, and the alternatives are in `logo-3d/`.
+
+---
+
+# FINISH 2: Soluciones IA, figures, chosen logo, polish (2026-12-03)
+
+Commit `76374c0` was pushed to `main`. Pages run `47076177432` succeeded and the site was verified live.
+
+## Live checks (https://estudio.cuadrano.com)
+
+| Check | Result |
+|---|---|
+| HTTP | 200 for `/`, `/ca/`, `/soluciones-ia.html`, `/ca/soluciones-ia.html`, product screenshots, `logo.svg`, `icon.svg`, `favicon.ico`, `og.jpg`, manifest. Also 200 over http. The removed old logo `logo-shadow.svg` returns 404. |
+| `BASE=https://estudio.cuadrano.com node tools/check.mjs` | **ALL CHECKS PASSED**: 22 pages (11 ES + 11 CA) on desktop and mobile. 78 internal links/anchors OK. No console errors, third-party requests, overflow, cookies or storage. Form (ES/CA) and the 3 walkthroughs OK. |
+| Overflow at 375 / 768 / 1280 px (local, 20 pages each) | none |
+| "Pide una demo" | `./?demo=<product>#contacto` opens the form with that product ticked (tested in CA). |
+| Lighthouse live (perf / a11y / best practices / SEO) | Home mobile 100/100/100/100, desktop 100/100/100/100. Soluciones IA mobile 100/100/100/100, desktop 100/100/100/100. CA home mobile 100/100/100/100. (Local runs before deploy scored 97–100.) |
+
+## What changed
+
+- **New page "Soluciones IA / Solucions IA"** (`soluciones-ia.html`, ES and CA). It is in the nav, footer and sitemap. Each of the 5 products has a benefit-led card, a "Para quién / Per a qui" line, a "Pide una demo" CTA and a real screenshot. The home page has a 5-card teaser and the form has a new "Demo de un producto" row.
+  - **AgroIA:** source `agro/repo` README, `app/calculators.py`, `knowledge.py`. Claims: 8 calculators, article lookup with BOE/EUR-Lex links (14 consolidated norms plus 2 EU regulations), parcel fertiliser plan export, deadline calendar. The AI answer is **not** claimed: without a model it shows literal passages.
+  - **ElectricistIA:** source `~/electricista-rebt` README, `calc/`, `obra.py`. Claims: REBT lookup, ITC-BT-19/25 calculations, single-line diagram, MTD. Quotes exist only on the unmerged branch `ai/claude-team-20261125`, so they are tagged **"En pruebas"**. It says it covers only the REBT.
+  - **IA agéntica local:** source `local-ai-kit` (Calaix) README and ARCHITECTURE. Claims: local Ollama model, no internet after the model download, document Q&A with sources in ES/CA, 12 tools with confirm/undo/audit, arithmetic done in code. Windows support and speed are not claimed.
+  - **Facturas IA local:** source the public `local-invoice-ai` repo README, which the page links to. No accuracy figures are used (they are measured on fictional documents only). Carries "Estimación, confírmalo con tu gestor".
+  - **Cuadrano:** source the public `showcase-repos/cuadrano` README; links to cuadrano.com. Carries "Estimación, confírmalo con tu gestor" and says it does not file taxes, replace the gestor or calculate the cuota de autónomos.
+  - **Screenshots:** real captures from each project's own screenshot folder, cropped to WebP in `assets/products/`.
+    - The ElectricistIA crop removes the client name.
+    - In Facturas, the issuer/NIF fields of the two `real*` sample cards are blurred. They are fictional per the repo, but blurred as a precaution.
+    - Cuadrano shows its "Datos de ejemplo" demo mode.
+    - No AI or stock images. No "barber" anywhere.
+  - `facturas-app` was not read. No `.env`, credentials, tokens, `.db` or `datos/` were opened.
+- **Figures block "En cifras / En xifres"** (home): 3D keycap cards in the logo's cream and copper, with icons and counters that animate once (static under reduced-motion; the real number is in the HTML). Only verifiable figures:
+  - **25** demo websites: `demos-leads-20261201/READY.txt` lists 25, and all 25 have an `index.html`.
+  - **5** own AI products: this page.
+  - **3** 3D walkthroughs: `recorridos-3d.html`.
+  - **24/7** chat assistant: a design property of the service.
+  - **2** languages on the site: ES/CA. I scoped this to the website because AgroIA and ElectricistIA are Spanish-only.
+  - **0** cookies or trackers: the cookie audit.
+- **Logo:** Yahya's `LOGO-gravatar.jpg` is now THE logo.
+  - `tools/logo.py` recreates it as SVG: `logo.svg` (tiles only) for the header and footer, and `icon.svg` / `favicon.svg` / `icon-maskable.svg`.
+  - It renders the favicons (16/32/48, .ico), icon-192/512 and maskable-512. `apple-touch-icon.png` and `logo-1024.png` are resized straight from the JPG.
+  - The OG image was re-rendered with it.
+  - The old variants (`logo-shadow.svg`, `logo-pfp.svg`, `apple-touch-icon.svg`) were removed from the site.
+- **Design polish (all pages, ES and CA):**
+  - The accent palette moved from gold/teal to the logo's copper/cream; the hero 3D lights were retinted and the posters re-rendered.
+  - Hero CTAs are larger ("Pide una demo" plus "Ver soluciones IA").
+  - Headings use `text-wrap: balance`, with tighter section rhythm.
+  - Paper-section links and kickers got higher contrast.
+  - Subtle hover lift on cards and screenshots, and a floating logo on the products hero. All motion is off under reduced-motion.
+- **Before/after screenshots:** `site-review/before/` and `site-review/after/`, desktop 1440 and mobile 390, top and full page.
+- **Qwen prep:** `qwen-help/` had only `BRIEF.md` and a log. `products.md`, `stats.md` and `review.md` were never written, so there was nothing to use. All facts above were checked directly against the sources instead. Typos and broken links were covered by `check.mjs` and by reading the new copy.
+
+Status: needs Yahya (list)
+1. Still open from before: fill in `OWNER` in `tools/build.py` (name, NIF, address, mail provider) for Aviso legal and Privacidad.
+2. Still open from before: deploy the form Worker (FORM-STATUS.md) and set `FORM_ENDPOINT`. Until then "Pide una demo" opens the visitor's mail app with the product ticked.
+3. Check the product claims you'd rather not make public yet. In particular:
+   - ElectricistIA quotes are shown as "En pruebas" (branch not merged).
+   - AgroIA's assistant is described as citing articles, not as a working LLM.
