@@ -1,10 +1,11 @@
-// Desktop + mobile screenshots of every page (ES and CA home). Usage: node tools/shots.mjs [outdir]
+// 1440 / 768 / 390 screenshots of every page in ES and CA (+ overflow check). Usage: node tools/shots.mjs [outdir]
 import { mkdirSync } from 'node:fs';
 import { launch, BASE, sleep } from './pw.mjs';
 const OUT = process.argv[2] || 'screenshots';
 mkdirSync(OUT, { recursive: true });
-const PAGES = [['index', '/'], ['ca-index', '/ca/'], ['soluciones-ia', '/soluciones-ia.html'], ['ca-soluciones-ia', '/ca/soluciones-ia.html'], ['webs-3d', '/webs-3d.html'], ['recorridos-3d', '/recorridos-3d.html'], ['recepcionista-ia', '/recepcionista-ia.html'], ['camara-mesas', '/camara-mesas.html'], ['privacidad', '/privacidad.html'], ['aviso-legal', '/aviso-legal.html'], ['cookies', '/cookies.html'], ['creditos', '/creditos.html']];
-const VPS = { desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
+const NAMES = ['index', 'soluciones-ia', 'webs-3d', 'recorridos-3d', 'recepcionista-ia', 'camara-mesas', 'privacidad', 'aviso-legal', 'cookies', 'creditos', '404'];
+const PAGES = NAMES.flatMap((n) => { const f = n === 'index' ? '' : `${n}.html`; return [[`es-${n}`, `/${f}`], [`ca-${n}`, `/ca/${f}`]]; });
+const VPS = { w1440: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, w768: { viewport: { width: 768, height: 1024 }, deviceScaleFactor: 1, hasTouch: true }, w390: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 import { execFileSync } from 'node:child_process';
 // Full-page capture by scrolling one viewport at a time and stitching with ImageMagick
 // (Chromium's single-shot fullPage tiles/repeats beyond the GPU texture limit under SwiftShader).
@@ -32,9 +33,9 @@ for (const [vpName, opts] of Object.entries(VPS)) {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(`${vpName} ${name}: ${e.message}`));
     p.on('console', (m) => { if (m.type() === 'error') errors.push(`${vpName} ${name} console: ${m.text()}`); });
-    // ?3d forces the hero 3D on phones too (normally it waits for the first touch/scroll)
-    await p.goto(BASE + path + (name.endsWith('index') ? '?3d' : ''), { waitUntil: 'load' });
-    if (name.endsWith('index')) { await p.waitForFunction(() => document.querySelector('.hero-stage.live'), null, { timeout: 60000 }).catch(() => errors.push(`${vpName} ${name}: 3D not live`)); await sleep(2500); }
+    await p.goto(BASE + path, { waitUntil: 'load' }); await sleep(1500);
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (over > 1) errors.push(`${vpName} ${name}: horizontal overflow ${over}px`);
     await p.screenshot({ path: `${OUT}/${vpName}-${name}-top.png` });
     await p.evaluate(() => { document.querySelectorAll('[data-reveal],.msg').forEach((e) => e.classList.add('in')); document.querySelectorAll('.typing').forEach((e) => e.remove()); });
     // walk the page so lazy images and loops load

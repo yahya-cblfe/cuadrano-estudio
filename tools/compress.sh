@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Compress the Blender exports (media-src/glb/*.raw.glb, git-ignored) into the web GLBs used by recorridos-3d.html:
 # normal maps ≤ 512 px, other textures ≤ 1024 px, all WebP; meshopt geometry compression (decoder vendored in
-# src/static/assets/vendor/meshopt_decoder.module.js). Usage: bash tools/compress.sh [masia habitacion villa]
+# src/static/assets/vendor/meshopt_decoder.module.js). Usage: bash tools/compress.sh [masia villa]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 GT="npx -y @gltf-transform/cli@4"
 OUT=src/static/assets/walk
 mkdir -p "$OUT"
-for s in "${@:-masia habitacion villa}"; do
+for s in "${@:-masia villa}"; do
   for n in $s; do
     in=media-src/glb/$n.raw.glb; tmp=$(mktemp -d)
     $GT resize "$in" "$tmp/a.glb" --pattern "*nor*" --width 512 --height 512 >/dev/null

@@ -14,7 +14,56 @@ WHICH = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'masia'
 def V(x, y, z): return Vector((x, y, z))
 
 
+IMP = ROOT + '/media-src/trees_g'   # billboard textures: renders of CC0 Poly Haven trees + our own cypress/shrub renders
+
+
+def imp_mat(img):
+    """Alpha-clipped (glTF MASK) foliage card material."""
+    key = 'Imp_' + img
+    if key in G_M: return G_M[key]
+    m = bpy.data.materials.new(key); m.use_nodes = True; nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{IMP}/{img}.png', check_existing=True)
+    nt.links.new(t.outputs['Color'], b.inputs['Base Color'])
+    r = nt.nodes.new('ShaderNodeMath'); r.operation = 'ROUND'
+    nt.links.new(t.outputs['Alpha'], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs['Alpha'])
+    b.inputs['Roughness'].default_value = .9
+    try: m.surface_render_method = 'DITHERED'
+    except Exception: pass
+    G_M[key] = m
+    return m
+
+
+def billboard(name, img, w, h, quads=3, z0=-.04, rot=0.0, round_n=.65):
+    """Crossed vertical cards (base on the ground) with normals bent outward from the crown centre,
+    so the flat cards shade like a volume under the sun."""
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
+    for k in range(quads):
+        a = rot + math.pi * k / quads; c, s_ = math.cos(a) * w / 2, math.sin(a) * w / 2
+        vs = [bm.verts.new(p) for p in ((-c, -s_, z0), (c, -s_ if False else s_, z0), (c, s_, z0 + h), (-c, -s_, z0 + h))]
+        vs[1].co = Vector((c, s_, z0)); vs[0].co = Vector((-c, -s_, z0)); vs[3].co = Vector((-c, -s_, z0 + h))
+        f = bm.faces.new(vs)
+        for l, (u, v_) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = (u, v_)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    me.materials.append(imp_mat(img))
+    ctr = Vector((0, 0, z0 + h * .55))
+    ns = []
+    for l in me.loops:
+        p = me.vertices[l.vertex_index].co; d = (p - ctr); d.z *= .6
+        n = d.normalized().lerp(Vector((0, 0, 1)), .25).normalized()
+        ns.append(n)
+    try: me.normals_split_custom_set(ns)
+    except Exception as e: print('custom normals', e)
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+G_M = {}
+WEB_V2 = True   # billboard trees for the GLB (the Cycles pass in cinema.py swaps these for full 3D scans)
+
+
 def olive(seed=1, H=4.2):
+    if WEB_V2:
+        return billboard(f'Olive{seed}', 'olive_side', H * 1.08, H * 1.08, 3, rot=seed)
     rnd = random.Random(seed); bark = tex_mat('Bark', 'weathered_brown_planks', 0x6d655a, .95, normal=False)
     parts = []
     base = V(0, 0, 0); top = V(rnd.uniform(-.3, .3), rnd.uniform(-.3, .3), H * .42)
@@ -32,6 +81,8 @@ def olive(seed=1, H=4.2):
 
 
 def cypress(seed=3, H=8.0):
+    if WEB_V2:
+        return billboard(f'Cypress{seed}', 'cypress_side', H * .5, H, 2, rot=seed)
     rnd = random.Random(seed); bark = tex_mat('Bark', 'weathered_brown_planks', 0x6d655a, .95, normal=False)
     cl = []
     n = 6
@@ -44,6 +95,8 @@ def cypress(seed=3, H=8.0):
 
 
 def pine(seed=5, H=11.0):
+    if WEB_V2:
+        return billboard(f'Pine{seed}', 'jacaranda_side', H * 1.15, H, 3, rot=seed)
     rnd = random.Random(seed); bark = tex_mat('Bark', 'weathered_brown_planks', 0x6d655a, .95, normal=False)
     top = V(rnd.uniform(-1, 1), rnd.uniform(-1, 1), H * .78)
     parts = [tube('pine_tr', [V(0, 0, 0), V(top.x * .3, top.y * .3, H * .4), top], [.34, .24, .14], bark)]
@@ -62,6 +115,22 @@ def shrub(seed=7, r=.6, c0=0x3f5633, c1=0x7c8f55, n=3):
 
 
 def lavender_row(name, x0, x1, y, seed=11, step=.55):
+    if WEB_V2 and x1 - x0 > .5:   # strip of shrub cards along the row (4 m texture repeated)
+        parts = []; x = x0 - .2
+        while x < x1:
+            seg = min(4.0, x1 + .2 - x)
+            o = billboard(name + '_s', 'lavender_row', 4.0, 1.0, 1, z0=-.02)
+            o.scale = (seg / 4.0, 1, .8); o.location = V(x + seg / 2, y, 0); parts.append(o)
+            o2 = billboard(name + '_s', 'lavender_row', 4.0, 1.0, 1, z0=-.02, rot=math.pi)
+            o2.scale = (seg / 4.0, 1, .8); o2.location = V(x + seg / 2, y + .12, 0); parts.append(o2)
+            x += seg
+        for q in parts:
+            bpy.context.view_layer.objects.active = q; q.select_set(True)
+        bpy.ops.object.select_all(action='DESELECT')
+        for q in parts: q.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        return join(parts, name)
     rnd = random.Random(seed); cl = []
     x = x0
     while x <= x1:

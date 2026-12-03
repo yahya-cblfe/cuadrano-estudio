@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add('js')</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Visor 3D · Cuadrano Estudio</title>
+<meta name="description" content="Recorrido 3D interactivo de un concepto creado por Cuadrano Estudio.">
+<link rel="canonical" href="https://estudio.cuadrano.com/visor-3d.html">
+<link rel="alternate" hreflang="es" href="https://estudio.cuadrano.com/visor-3d.html">
+<link rel="alternate" hreflang="ca" href="https://estudio.cuadrano.com/ca/visor-3d.html">
+<link rel="alternate" hreflang="x-default" href="https://estudio.cuadrano.com/visor-3d.html">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cuadrano Estudio">
+<meta property="og:title" content="Visor 3D · Cuadrano Estudio">
+<meta property="og:description" content="Recorrido 3D interactivo de un concepto creado por Cuadrano Estudio.">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://estudio.cuadrano.com/visor-3d.html">
+<meta property="og:image" content="https://estudio.cuadrano.com/assets/og.jpg?v=f558af42">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cuadrano Estudio · Soluciones de IA, software y webs 3D">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="assets/brand/favicon.svg?v=677f1936" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=e6ff8941">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=4a8d8e22">
+
+<meta name="robots" content="noindex">
+</head>
+<body class="viewer-page">
+<main id="main" class="viewer" data-viewer data-back="recorridos-3d.html">
+  <h1 class="sr">Visor 3D</h1>
+  <div class="walk-stage">
+    <p class="walk-load" data-walk-load hidden></p>
+  </div>
+</main>
+<div class="viewer-bar">
+  <a class="btn btn-sm btn-glass" href="recorridos-3d.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Recorridos</a>
+  <span class="viewer-title" data-viewer-title>Visor 3D</span>
+</div>
+<script type="application/json" id="viewer-scenes">{
+  "casa": {"kind": "pano", "title": "Casa Empordà (concepto)", "poster": "assets/casa/01_exterior_dusk_1920.webp?v=a785de98",
+    "desc": "Cuatro estancias en 360° renderizadas en Cycles: porche, salón y cocina, recibidor y dormitorio.",
+    "rooms": [
+      {"id": "porche", "es": "Porche", "ca": "Porxo", "path": "casa/pano/porche"},
+      {"id": "salon", "es": "Salón y cocina", "ca": "Sala i cuina", "path": "casa/pano/salon"},
+      {"id": "entrada", "es": "Recibidor", "ca": "Rebedor", "path": "casa/pano/entrada"},
+      {"id": "dormitorio", "es": "Dormitorio", "ca": "Dormitori", "path": "casa/pano/dormitorio"}
+    ]},
+  "villa": {"kind": "walk", "title": "Villa con piscina (concepto)", "poster": "assets/walk/villa-hero.webp?v=7587432f",
+    "desc": "Paseo libre por el jardín, la piscina y la planta baja, de día o de noche (modelo de unos 3 MB)."},
+  "masia": {"kind": "walk", "title": "Masía del Empordà (concepto)", "poster": "assets/walk/masia-hero.webp?v=dbf2889f",
+    "desc": "Paseo libre por la entrada, el patio y el porche, de día o de noche (modelo de unos 3 MB)."}
+}
+</script>
+<noscript><p style="padding:90px 20px;text-align:center">El visor 3D necesita JavaScript. <a href="recorridos-3d.html">Ver las imágenes de los recorridos</a>.</p></noscript>
+<script type="module" src="assets/site.js?v=1fec8e74"></script>
+</body>
+</html>

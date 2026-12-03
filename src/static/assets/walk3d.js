@@ -34,14 +34,26 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance', preserveDrawingBuffer: !!host.dataset.shot });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
+  const roomEnv = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = roomEnv; scene.environmentIntensity = 0.35;
   const sky = skyDome(meta.sky.day[0], meta.sky.day[1]); sky.scale.setScalar(meta.far * 0.9); scene.add(sky);
-  scene.fog = new THREE.Fog(meta.fog[0], meta.fog[1], meta.fog[2]);
+  const HAZE = 0xc5cdd4; // horizon colour of the HDRI sky, so far hills melt into it
+  scene.fog = new THREE.Fog(HAZE, meta.fog[1], meta.fog[2]);
+  // day sky: CC0 HDRI (Poly Haven, tone-mapped to a 2048 px JPEG) as background + image-based light, rotated so its
+  // sun sits where the scene's sun light comes from
+  let skyTex = null, skyEnv = null;
+  try {
+    skyTex = await new THREE.TextureLoader().loadAsync(`${BASE}walk/sky-day.jpg`);
+    skyTex.mapping = THREE.EquirectangularReflectionMapping; skyTex.colorSpace = THREE.SRGBColorSpace;
+    skyEnv = pm.fromEquirectangular(skyTex).texture;
+    const d0 = meta.sun.dir, phiD = Math.atan2(d0[2], d0[0]), phiS = (0.5951 - 0.5) * 2 * Math.PI;
+    scene.backgroundRotation.set(0, phiD - phiS, 0); scene.environmentRotation.set(0, phiD - phiS, 0);
+  } catch (e) { console.warn('[walk3d] sky', e); }
   const camera = new THREE.PerspectiveCamera(mobile ? 70 : 62, 1, 0.05, meta.far);
   camera.rotation.order = 'YXZ';
 
@@ -96,11 +108,11 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
   const tools = document.createElement('div'); tools.className = 'walk-tools';
   const dn = btn('walk-chip walk-dn', `${L.day} / ${L.night}`, `<span>${L.day}</span><span>${L.night}</span>`);
   dn.setAttribute('aria-pressed', 'false');
-  const fs = btn('walk-ico', L.full, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>');
-  const ex = btn('walk-ico', L.exit, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>');
+  const fs = btn('walk-ico', L.full, '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>');
+  const ex = btn('walk-ico', L.exit, '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>');
   tools.append(dn, fs, ex);
   const pad = document.createElement('div'); pad.className = 'walk-pad';
-  const arrow = (dir, label, path) => { const b = btn(`walk-ico walk-${dir}`, label, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="${path}"/></svg>`); b.dataset.dir = dir; return b; };
+  const arrow = (dir, label, path) => { const b = btn(`walk-ico walk-${dir}`, label, `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="${path}"/></svg>`); b.dataset.dir = dir; return b; };
   pad.append(arrow('fwd', L.fwd, 'M12 19V5M6 11l6-6 6 6'), arrow('left', L.left, 'M15 18l-6-6 6-6'), arrow('back', L.back, 'M12 5v14M6 13l6 6 6-6'), arrow('right', L.right, 'M9 18l6-6-6-6'));
   const help = document.createElement('p'); help.className = 'walk-help'; help.textContent = mobile ? L.help : L.helpK;
   ui.append(chips, tools, pad, help);
@@ -114,9 +126,12 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
     night = n; dn.setAttribute('aria-pressed', String(n)); host.classList.toggle('is-night', n);
     const k = n ? 'night' : 'day';
     sky.material.uniforms.top.value.set(meta.sky[k][0]); sky.material.uniforms.bottom.value.set(meta.sky[k][1]);
-    scene.fog.color.set(n ? meta.sky.night[1] : meta.fog[0]);
-    hemi.color.set(meta.hemi[k][0]); hemi.groundColor.set(meta.hemi[k][1]); hemi.intensity = meta.hemi[k][2];
-    sun.intensity = meta.sun[k]; scene.environmentIntensity = n ? 0.08 : 0.35;
+    const real = !n && skyTex;
+    sky.visible = !real; scene.background = real ? skyTex : null;
+    scene.environment = real ? skyEnv : roomEnv;
+    scene.fog.color.set(n ? meta.sky.night[1] : (skyTex ? HAZE : meta.fog[0]));
+    hemi.color.set(meta.hemi[k][0]); hemi.groundColor.set(meta.hemi[k][1]); hemi.intensity = meta.hemi[k][2] * (real ? 0.55 : 1);
+    sun.intensity = meta.sun[k] * (real ? 1.15 : 1); scene.environmentIntensity = n ? 0.08 : (real ? 0.85 : 0.35);
     for (const m of lampMats) m.emissiveIntensity = meta.lamps[k];
     for (const { l, p } of points) l.intensity = n ? p.n : p.i;
     renderer.toneMappingExposure = n ? 1.25 : 1.0;
@@ -217,7 +232,7 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
 
   sun.shadow.needsUpdate = true; renderer.shadowMap.needsUpdate = true;
   chips.querySelector(`[data-view="${meta.start}"]`)?.setAttribute('aria-current', '');
-  invalidate();
+  setNight(false);
 
   function dispose() {
     alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
@@ -226,7 +241,7 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
       const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
       for (const m of ms) { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose(); }
     });
-    scene.environment?.dispose(); pm.dispose(); renderer.dispose(); renderer.forceContextLoss?.();
+    roomEnv.dispose(); skyEnv?.dispose(); skyTex?.dispose(); pm.dispose(); renderer.dispose(); renderer.forceContextLoss?.();
     canvas.remove(); ui.remove();
   }
   ex.addEventListener('click', () => host.dispatchEvent(new CustomEvent('walk:exit', { bubbles: true })));

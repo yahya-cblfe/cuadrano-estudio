@@ -3,7 +3,7 @@
 // every internal link and #anchor, the contact form (consent required, mailto fallback), and the 3D walkthroughs
 // (load on click, move, day/night, exit). Usage: node tools/check.mjs   (needs ./serve-local.sh)
 import { launch, BASE, sleep } from './pw.mjs';
-const PAGES = ['', 'soluciones-ia.html', 'webs-3d.html', 'recorridos-3d.html', 'recepcionista-ia.html', 'camara-mesas.html', 'privacidad.html', 'aviso-legal.html', 'cookies.html', 'creditos.html', '404.html'];
+const PAGES = ['', 'soluciones-ia.html', 'webs-3d.html', 'recorridos-3d.html', 'recepcionista-ia.html', 'camara-mesas.html', 'privacidad.html', 'aviso-legal.html', 'cookies.html', 'creditos.html', '404.html', 'visor-3d.html'];
 const URLS = PAGES.flatMap((p) => [`/${p}`, `/ca/${p}`]);
 const VPS = { desktop: { viewport: { width: 1440, height: 900 } }, mobile: { viewport: { width: 360, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 const origin = new URL(BASE).origin;
@@ -68,54 +68,75 @@ for (const [h, from] of links) {
 }
 notes.push(`internal links checked: ${[...links.keys()].filter((h) => h.startsWith(origin)).length}; external: ${[...ext].join(' ')}`);
 
-// ---- contact form (mailto mode): consent is required; the mail app is opened with the message
+// ---- contact form: consent is required; with the Worker endpoint the POST is intercepted (mocked, nothing is sent),
+// without it the mail app is opened with the message
 {
   const ctx = await b.newContext(VPS.desktop); const p = await ctx.newPage();
   const cdp = await ctx.newCDPSession(p); await cdp.send('Page.enable');
   let nav = null; cdp.on('Page.frameRequestedNavigation', (e) => { nav = e.url; });
+  let posted = null;
+  await ctx.route(/workers\.dev\/contact/, async (r) => {
+    if (r.request().method() === 'POST') posted = JSON.parse(r.request().postData() || '{}');
+    await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type,accept' }, body: '{"ok":true}' });
+  });
   for (const lang of ['', 'ca/']) {
-    nav = null;
+    nav = null; posted = null;
     await p.goto(`${BASE}/${lang}#contacto`, { waitUntil: 'load' });
+    const ep = await p.getAttribute('.form', 'data-endpoint');
     await p.fill('#f-name', 'Prueba QA'); await p.fill('#f-biz', 'Negocio QA'); await p.fill('#f-contact', 'qa@example.com');
     await p.check('input[name=interes] >> nth=0'); await p.fill('#f-msg', 'Mensaje de prueba');
     await p.click('.form button[type=submit]'); await sleep(300);
     const blocked = await p.evaluate(() => !document.querySelector('input[name=privacidad]').checkValidity());
-    if (!blocked || nav) problems.push(`form ${lang || 'es'}: submitted without consent`);
-    await p.check('input[name=privacidad]'); await p.click('.form button[type=submit]'); await sleep(500);
+    if (!blocked || nav || posted) problems.push(`form ${lang || 'es'}: submitted without consent`);
+    await p.check('input[name=privacidad]'); await p.click('.form button[type=submit]'); await sleep(800);
     const st = await p.textContent('[data-status]');
-    if (!nav || !nav.startsWith('mailto:estudio@cuadrano.com?subject=')) problems.push(`form ${lang || 'es'}: no mailto navigation (${nav})`);
-    else notes.push(`form ${lang || 'es'}: mailto ok · "${decodeURIComponent(nav).split('&body=')[1].split('\n').slice(-1)[0]}" · status "${st}"`);
+    if (ep) {
+      if (!posted || posted.consent !== true || posted.nombre !== 'Prueba QA') problems.push(`form ${lang || 'es'}: no POST to ${ep} (${JSON.stringify(posted)})`);
+      else notes.push(`form ${lang || 'es'}: POST (mocked) to ${ep} ok · status "${st.trim()}"`);
+    } else if (!nav || !nav.startsWith('mailto:estudio@cuadrano.com?subject=')) problems.push(`form ${lang || 'es'}: no mailto navigation (${nav})`);
+    else notes.push(`form ${lang || 'es'}: mailto ok · status "${st}"`);
   }
   await ctx.close();
 }
 
-// ---- 3D walkthroughs: load on click, walk, night, exit (desktop + mobile)
+// ---- 3D viewer (visor-3d.html?s=…): no GLB before opening, walk + night + exit for villa/masia, rooms + dusk for casa
 for (const [vp, opts] of Object.entries(VPS)) {
-  const ctx = await b.newContext(opts); const p = await ctx.newPage();
-  const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  const glbs = []; p.on('request', (r) => { if (r.url().endsWith('.glb')) glbs.push(r.url()); });
-  await p.goto(`${BASE}/recorridos-3d.html`, { waitUntil: 'load' }); await sleep(800);
-  if (glbs.length) problems.push(`${vp} walk: GLB requested before any click`);
-  for (const id of ['masia', 'habitacion', 'villa']) {
-    const card = `[data-walk="${id}"]`;
-    await p.click(`${card} [data-walk-go]`);
-    await p.waitForSelector(`${card} .walk-stage.live`, { timeout: 120000 }).catch(() => problems.push(`${vp} walk ${id}: never became live`));
-    const before = await p.evaluate((c) => { const w = document.querySelector(`${c} .walk-stage`).__walk; return [w.pos.x, w.pos.z]; }, card);
-    if (vp === 'desktop') { await p.focus(`${card} .walk-canvas`); await p.keyboard.down('KeyW'); await sleep(2500); await p.keyboard.up('KeyW'); }
-    else { const f = await p.$(`${card} .walk-fwd`); const bb = await f.boundingBox(); await p.mouse.move(bb.x + 20, bb.y + 20); await p.mouse.down(); await sleep(2500); await p.mouse.up(); }
-    await sleep(200);
-    const after = await p.evaluate((c) => { const w = document.querySelector(`${c} .walk-stage`).__walk; return [w.pos.x, w.pos.z, w.ok(w.pos.x, w.pos.z)]; }, card);
-    const moved = Math.hypot(after[0] - before[0], after[1] - before[1]);
-    if (moved < 0.25) problems.push(`${vp} walk ${id}: did not move (${moved.toFixed(2)} m)`);
-    if (!after[2]) problems.push(`${vp} walk ${id}: ended outside walkable area`);
-    await p.click(`${card} .walk-dn`); await sleep(200);
-    await p.click(`${card} .walk-chip >> nth=1`); await sleep(1600);
-    await p.screenshot({ path: `/tmp/qa-walk-${vp}-${id}.png` });
-    await p.click(`${card} [aria-label="Salir del recorrido"]`); await sleep(300);
-    if (await p.$(`${card} .walk-canvas`)) problems.push(`${vp} walk ${id}: exit did not remove the viewer`);
-    notes.push(`${vp} walk ${id}: live, moved ${moved.toFixed(2)} m, night + viewpoint + exit ok`);
+  const ctx = await b.newContext(opts);
+  { const p = await ctx.newPage(); const glbs = []; p.on('request', (r) => { if (r.url().endsWith('.glb')) glbs.push(r.url()); });
+    await p.goto(`${BASE}/recorridos-3d.html`, { waitUntil: 'load' }); await sleep(800);
+    if (glbs.length) problems.push(`${vp} recorridos: GLB requested on the listing page`);
+    const n = await p.$$eval('a[href*="visor-3d.html?s="]', (as) => as.length);
+    if (n < 3) problems.push(`${vp} recorridos: only ${n} "Ver en 3D" links`);
+    await p.close(); }
+  for (const id of ['villa', 'masia', 'casa']) {
+    const p = await ctx.newPage();
+    const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    p.on('response', (r) => { if (r.status() >= 400) errs.push(`HTTP ${r.status()} ${r.url()}`); });
+    await p.goto(`${BASE}/visor-3d.html?s=${id}`, { waitUntil: 'load' });
+    const live = await p.waitForSelector('.walk-stage.live', { timeout: 120000 }).then(() => true).catch(() => { problems.push(`${vp} visor ${id}: never became live`); return false; });
+    if (!live) { await p.close(); continue; }
+    if (id === 'casa') {
+      await p.click('.pano-rooms .walk-chip >> nth=1'); await sleep(1500);
+      await p.click('.walk-dn'); await sleep(1500);
+      await p.screenshot({ path: `/tmp/qa-visor-${vp}-${id}.png` });
+      notes.push(`${vp} visor casa: live, room + dusk ok`);
+    } else {
+      const before = await p.evaluate(() => { const w = document.querySelector('.walk-stage').__walk; return [w.pos.x, w.pos.z]; });
+      if (vp === 'desktop') { await p.focus('.walk-canvas'); await p.keyboard.down('KeyW'); await sleep(2500); await p.keyboard.up('KeyW'); }
+      else { const f = await p.$('.walk-fwd'); const bb = await f.boundingBox(); await p.mouse.move(bb.x + 20, bb.y + 20); await p.mouse.down(); await sleep(2500); await p.mouse.up(); }
+      await sleep(200);
+      const after = await p.evaluate(() => { const w = document.querySelector('.walk-stage').__walk; return [w.pos.x, w.pos.z, w.ok(w.pos.x, w.pos.z)]; });
+      const moved = Math.hypot(after[0] - before[0], after[1] - before[1]);
+      if (moved < 0.25) problems.push(`${vp} visor ${id}: did not move (${moved.toFixed(2)} m)`);
+      if (!after[2]) problems.push(`${vp} visor ${id}: ended outside walkable area`);
+      await p.click('.walk-dn'); await sleep(200);
+      await p.screenshot({ path: `/tmp/qa-visor-${vp}-${id}.png` });
+      notes.push(`${vp} visor ${id}: live, moved ${moved.toFixed(2)} m, night ok`);
+    }
+    await Promise.all([p.waitForURL(/recorridos-3d\.html#/, { timeout: 10000 }).catch(() => problems.push(`${vp} visor ${id}: exit did not return`)), p.click('.walk-tools .walk-ico >> nth=-1')]);
+    for (const e of errs) problems.push(`${vp} visor ${id}: ${e}`);
+    await p.close();
   }
-  for (const e of errs) problems.push(`${vp} walk: ${e}`);
   await ctx.close();
 }
 await b.close();

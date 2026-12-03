@@ -11,7 +11,7 @@ Template syntax (see ARCHITECTURE.md):
   {{form_endpoint}}                         the contact Worker URL (FORM_ENDPOINT)
 Stdlib only. Idempotent: wipes and rewrites site/.
 """
-import os
+import hashlib, os
 import re
 import shutil
 import datetime
@@ -70,8 +70,12 @@ PAGES = {
     ),
     "recorridos-3d.html": (
         ("Recorridos 3D · Cuadrano Estudio", "Recorreguts 3D · Cuadrano Estudio"),
-        ("Recorridos 3D en tiempo real para masías, hoteles, villas y espacios para eventos. Tres conceptos creados por nosotros que puedes explorar en el navegador.",
-         "Recorreguts 3D en temps real per a masies, hotels, vil·les i espais per a esdeveniments. Tres conceptes creats per nosaltres que pots explorar al navegador."),
+        ("Recorridos 3D para obra nueva, villas, masías y hoteles: renders en Blender Cycles, vídeo y visor interactivo en el navegador. Tres conceptos creados por nosotros.",
+         "Recorreguts 3D per a obra nova, vil·les, masies i hotels: renders a Blender Cycles, vídeo i visor interactiu al navegador. Tres conceptes creats per nosaltres."),
+    ),
+    "visor-3d.html": (
+        ("Visor 3D · Cuadrano Estudio", "Visor 3D · Cuadrano Estudio"),
+        ("Recorrido 3D interactivo de un concepto creado por Cuadrano Estudio.", "Recorregut 3D interactiu d'un concepte creat per Cuadrano Estudio."),
     ),
     "privacidad.html": (
         ("Política de privacidad · Cuadrano Estudio", "Política de privadesa · Cuadrano Estudio"),
@@ -136,18 +140,66 @@ def render(text: str, lang: str, page: str) -> str:
     text = API_OFF.sub(lambda m: "" if FORM_ENDPOINT else m.group(1), text)
     text = CUR.sub(lambda m: 'aria-current="page"' if m.group(1) == page else "", text)
     text = BI.sub(lambda m: m.group(1 + i), text)
+    # every inline icon gets intrinsic 24px size, so a stale/missing stylesheet can never blow an icon up to full width
+    text = re.sub(r'<svg(?![^>]*\swidth=)([^>]*viewBox="0 0 24 24")', r'<svg width="24" height="24"\1', text)
+    # cache-busting: asset URLs carry a content hash (GitHub Pages caches CSS/JS for 10 min, browsers longer)
     for k, v in vals.items():
         text = text.replace("{{" + k + "}}", v)
+    # cache-busting: every local asset URL (CSS, JS, images, films, models) carries its own content hash,
+    # so a changed file always gets a new URL (GitHub Pages caches 10 min, browsers longer). Fonts are left
+    # alone so the preload URL keeps matching the @font-face URL in site.css.
+    text = ASSET_URL.sub(lambda m: m.group(0) + "?v=" + file_v(m.group(1)), text)
     left = re.findall(r"\{\{[^}]*\}\}|\[\[|‖", text)
     if left:
         raise SystemExit(f"unresolved template tokens in {lang}/{page}: {left[:5]}")
     return text
 
 
+ASSET_URL = re.compile(r"assets/([\w./-]+\.(?:css|js|webp|avif|jpg|jpeg|png|svg|mp4|webm|glb|json|ico))(?![\w?])")
+_FV = {}
+
+
+def file_v(rel: str) -> str:
+    if rel not in _FV:
+        f = SRC / "static" / "assets" / rel
+        _FV[rel] = hashlib.sha1(f.read_bytes()).hexdigest()[:8] if f.exists() else "0"
+    return _FV[rel]
+
+
+def media_version() -> str:
+    """one hash over the media the viewers fetch at run time (walk GLB/JSON/sky, panoramas)"""
+    h = hashlib.sha1()
+    for d in ("walk", "casa"):
+        for f in sorted((SRC / "static" / "assets" / d).rglob("*")):
+            if f.is_file():
+                h.update(f.name.encode()); h.update(str(f.stat().st_size).encode()); h.update(f.read_bytes()[:65536])
+    return h.hexdigest()[:8]
+
+
+def asset_version() -> str:
+    h = hashlib.sha1()
+    for f in sorted((SRC / "static" / "assets").glob("*.*")):
+        if f.suffix in (".css", ".js"):
+            h.update(f.read_bytes())
+    return h.hexdigest()[:10]
+
+
+ASSET_V = asset_version()
+MEDIA_V = media_version()
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SRC / "static", OUT)
+    # dynamic module imports carry the same version, so walk3d/hero3d update with the page
+    for js in (OUT / "assets").glob("*.js"):
+        t = js.read_text()
+        t2 = re.sub(r"import\('\./(\w+)\.js'\)", lambda m: f"import('./{m.group(1)}.js?v={ASSET_V}')", t)
+        # run-time media fetched by the viewers: `...<name>.glb` -> `...<name>.glb?v=<media hash>`
+        t2 = re.sub(r"\.(glb|json|jpg|webp)`", lambda m: f".{m.group(1)}?v={MEDIA_V}`", t2)
+        if t2 != t:
+            js.write_text(t2)
     for page in PAGES:
         src = (SRC / "pages" / page).read_text()
         for lang in ("es", "ca"):
@@ -157,7 +209,7 @@ def main():
     # sitemap (404 excluded)
     urls = []
     for page in PAGES:
-        if page == "404.html":
+        if page in ("404.html", "visor-3d.html"):
             continue
         pub = "" if page == "index.html" else page
         urls += [SITE_URL + pub, SITE_URL + "ca/" + pub]

@@ -18,17 +18,17 @@
 <meta property="og:description" content="Webs animades amb 3D real (three.js), imatges 4K renderitzades per nosaltres i rendiment cuidat per al mòbil.">
 <meta property="og:locale" content="ca_ES">
 <meta property="og:url" content="https://estudio.cuadrano.com/ca/webs-3d.html">
-<meta property="og:image" content="https://estudio.cuadrano.com/assets/og.jpg">
+<meta property="og:image" content="https://estudio.cuadrano.com/assets/og.jpg?v=f558af42">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Cuadrano Estudio · Solucions d'IA, programari i webs 3D">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<link rel="icon" href="../assets/brand/favicon.svg?v=677f1936" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png?v=e6ff8941">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="preload" href="../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=20261203h">
+<link rel="stylesheet" href="../assets/site.css?v=4a8d8e22">
 
 </head>
 <body>
@@ -36,19 +36,22 @@
 <header class="topbar" data-topbar>
   <div class="wrap topbar-in">
     <a class="brand" href="./" aria-label="Cuadrano Estudio, inici">
-      <img class="mark" src="../assets/brand/logo.svg" width="38" height="38" alt="">
+      <img class="mark" src="../assets/brand/logo.svg?v=aaebbf75" width="38" height="38" alt="">
 
       <span class="brand-name">Cuadrano <b>Estudio</b></span>
     </a>
-    <nav class="nav" aria-label="Principal">
-      <a href="./soluciones-ia.html" >Solucions IA</a>
-      <a href="./#servicios">Serveis</a>
+    <nav class="nav" aria-label="Principal" id="nav">
+      <a href="./" >Inici</a>
       <a href="./webs-3d.html" aria-current="page">Webs 3D</a>
-      <a href="./#demos">Demos</a>
+      <a href="./recorridos-3d.html" >Recorreguts 3D</a>
+      <a href="./soluciones-ia.html" >Solucions IA</a>
+      <a href="./recepcionista-ia.html" >Recepcionista IA</a>
+      <a href="./#contacto">Contacte</a>
     </nav>
     <div class="topbar-end">
       <a class="lang" href="../webs-3d.html" hreflang="es" lang="es" title="Leer en castellano"><span class="sr">Idioma: </span><span >ES</span><span aria-current="true">CA</span></a>
-      <a class="btn btn-sm" href="./#contacto">Parlem-ne</a>
+      <a class="btn btn-sm" href="./#contacto">Demana una demo</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" data-menu><span class="sr">Menú</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
 </header>
@@ -61,11 +64,13 @@
       <p class="kicker">Webs 3D prèmium</p>
       <h1 class="h1">Un web que es <span class="grad">recorda</span>.</h1>
       <p class="lead">3D real al navegador, animacions suaus i imatges 4K que renderitzem al nostre estudi. Amb la claredat de sempre: horaris, serveis i com reservar, a un toc.</p>
-      <div class="hero-ctas"><a class="btn" href="./#contacto">Demanar una demo</a><a class="btn btn-ghost" href="./#demos">Veure exemples</a></div>
+      <div class="hero-ctas"><a class="btn" href="./#contacto">Demanar una demo</a><a class="btn btn-ghost" href="recorridos-3d.html">Veure els recorreguts 3D</a></div>
+      <ul class="tags" style="margin-top:22px" aria-label="Tecnologia"><li>Three.js · WebGL</li><li>Blender · Cycles</li><li>glTF · meshopt · WebP</li><li>HTML sense framework</li></ul>
     </div>
-    <figure class="media-frame" data-loop style="margin:0">
-      <img src="../assets/media/bodega.webp" alt="Render 3D d'ampolles de vi i una copa a la llum de les espelmes" width="800" height="450" decoding="async">
-      <video muted loop playsinline preload="none" data-src="../assets/media/bodega.mp4" aria-hidden="true" style="position:absolute;inset:0"></video>
+    <figure class="scene-media" data-autoplay style="margin:0">
+      <img src="../assets/walk/villa-hero.webp?v=7587432f" alt="Render a Blender Cycles de la vil·la amb piscina (concepte)" width="1920" height="1080" decoding="async">
+      <video muted loop playsinline preload="none" aria-hidden="true" data-src="../assets/walk/villa.mp4?v=1e027b60"></video>
+      <figcaption class="scene-over"><span class="lbl">Blender Cycles · Three.js</span><a class="btn btn-sm" href="visor-3d.html?s=villa">Veure en 3D</a></figcaption>
     </figure>
   </div>
 </section>
@@ -77,13 +82,33 @@
       <p class="lead">El 3D hi és perquè el teu negoci es vegi únic, no perquè el web vagi lent. Cuidem les dues coses.</p>
     </div>
     <div class="feat">
-      <div data-reveal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><h3 class="h3">3D en temps real</h3><p>Escenes amb three.js que reaccionen al ratolí o al dit: el teu producte, el teu plat o el teu espai, en tres dimensions.</p></div>
-      <div data-reveal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6"/></svg><h3 class="h3">Imatges 4K pròpies</h3><p>Renders i animacions en bucle fets al nostre estudi amb models de llicència lliure o creats a mida. Sense fotos de banc repetides.</p></div>
-      <div data-reveal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><h3 class="h3">Ràpida al mòbil</h3><p>El text apareix a l'instant i el 3D es carrega després, només si el dispositiu ho permet. Sense galetes ni rastrejadors.</p></div>
-      <div data-reveal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><h3 class="h3">En els teus idiomes</h3><p>Català i castellà de sèrie, i els idiomes dels teus visitants quan tingui sentit.</p></div>
-      <div data-reveal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><h3 class="h3">A punt per reservar</h3><p>Botons clars per demanar cita o taula, i si vols, la recepcionista amb IA integrada.</p></div>
-      <div data-reveal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><h3 class="h3">Al teu gust</h3><p>Colors, tipografies i to de la teva marca. Ho revisem amb tu fins que el sentis teu.</p></div>
+      <div data-reveal data-spot><h3 class="h3">3D en temps real</h3><p>Escenes amb three.js que reaccionen al ratolí o al dit: el teu producte, el teu plat o el teu espai, en tres dimensions.</p></div>
+      <div data-reveal data-spot><h3 class="h3">Imatges 4K pròpies</h3><p>Renders i animacions en bucle fets al nostre estudi amb models de llicència lliure o creats a mida. Sense fotos de banc repetides.</p></div>
+      <div data-reveal data-spot><h3 class="h3">Ràpida al mòbil</h3><p>El text apareix a l'instant i el 3D es carrega després, només si el dispositiu ho permet. Sense galetes ni rastrejadors.</p></div>
+      <div data-reveal data-spot><h3 class="h3">En els teus idiomes</h3><p>Català i castellà de sèrie, i els idiomes dels teus visitants quan tingui sentit.</p></div>
+      <div data-reveal data-spot><h3 class="h3">A punt per reservar</h3><p>Botons clars per demanar cita o taula, i si vols, la recepcionista amb IA integrada.</p></div>
+      <div data-reveal data-spot><h3 class="h3">Al teu gust</h3><p>Colors, tipografies i to de la teva marca. Ho revisem amb tu fins que el sentis teu.</p></div>
     </div>
+  </div>
+</section>
+
+<section class="sec line-top" id="demos" aria-labelledby="demos-h">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <div><p class="kicker">Demos</p><h2 class="h2" id="demos-h">Escenes 3D fetes al nostre estudi</h2></div>
+      <p class="lead">Renders i animacions que creem per a webs de diferents sectors. Passa-hi per sobre o desplaça't per veure-les en moviment.</p>
+    </div>
+    <div class="demo-grid" data-demos>
+      <figure class="demo big" data-reveal><img src="../assets/media/restaurante.webp?v=8f636ab3" alt="Render 3D d'una paella sobre una taula de fusta" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../assets/media/restaurante.mp4?v=91e99c68" aria-hidden="true"></video><figcaption><b>Restaurant d'arrossos</b><span>Exemple</span></figcaption></figure>
+      <figure class="demo" data-reveal><img src="../assets/media/clinica-dental.webp?v=dd56457c" alt="Render 3D d'un queixal sobre un pedestal de vidre" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../assets/media/clinica-dental.mp4?v=502f97f6" aria-hidden="true"></video><figcaption><b>Clínica dental</b><span>Exemple</span></figcaption></figure>
+      <figure class="demo" data-reveal><img src="../assets/media/bodega.webp?v=16c0a535" alt="Render 3D d'ampolles de vi i copes a la llum de les espelmes" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../assets/media/bodega.mp4?v=4983e7f0" aria-hidden="true"></video><figcaption><b>Celler i vins</b><span>Exemple</span></figcaption></figure>
+      <figure class="demo" data-reveal><img src="../assets/media/veterinaria.webp?v=49d961b3" alt="Escena 3D colorida amb una guineu de joguina i una pilota" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../assets/media/veterinaria.mp4?v=a1e2766c" aria-hidden="true"></video><figcaption><b>Clínica veterinària</b><span>Exemple</span></figcaption></figure>
+      <figure class="demo" data-reveal><img src="../assets/media/cocina-autor.webp?v=0c1bf00f" alt="Render 3D d'un plat d'autor vist des de dalt" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../assets/media/cocina-autor.mp4?v=b0d67d8c" aria-hidden="true"></video><figcaption><b>Cuina d'autor</b><span>Exemple</span></figcaption></figure>
+      <figure class="demo" data-reveal><img src="../assets/media/optica.webp?v=e65d5146" alt="Render 3D d'ulleres i una lupa sobre pell blava" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../assets/media/optica.mp4?v=e6f3a4eb" aria-hidden="true"></video><figcaption><b>Òptica</b><span>Exemple</span></figcaption></figure>
+      <figure class="demo" data-reveal><img src="../assets/media/marisqueria.webp?v=356192a5" alt="Escena 3D mariner amb vaixell, boia i brúixola" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../assets/media/marisqueria.mp4?v=e68860a6" aria-hidden="true"></video><figcaption><b>Restaurant mariner</b><span>Exemple</span></figcaption></figure>
+      <figure class="demo wide" data-reveal><img src="../assets/media/estetica.webp?v=a7cdbf29" alt="Render 3D d'un flascó de sèrum sobre seda rosada" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../assets/media/estetica.mp4?v=698b742b" aria-hidden="true"></video><figcaption><b>Centre d'estètica</b><span>Exemple</span></figcaption></figure>
+    </div>
+    <p class="note"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Renders i animacions propis, creats amb models 3D de llicència lliure (CC0) o fets per nosaltres. Són exemples il·lustratius, no feines per a clients concrets.</p>
   </div>
 </section>
 
@@ -117,25 +142,24 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div>
-      <a class="brand" href="./"><img class="mark" src="../assets/brand/logo.svg" width="38" height="38" alt="">
+      <a class="brand" href="./"><img class="mark" src="../assets/brand/logo.svg?v=aaebbf75" width="38" height="38" alt="">
 <span class="brand-name">Cuadrano <b>Estudio</b></span></a>
       <p class="foot-p">L'estudi digital de <a href="https://cuadrano.com" rel="noopener">Cuadrano</a> a Figueres, Empordà. Solucions d'IA, programari i webs 3D per a negocis d'aquí.</p>
       <p class="foot-p"><a class="mail" href="mailto:estudio@cuadrano.com">estudio@cuadrano.com</a></p>
     </div>
-    <nav aria-label="Serveis">
-      <h2 class="foot-h">Serveis</h2>
-      <a href="./soluciones-ia.html">Solucions IA (productes)</a>
-      <a href="./recepcionista-ia.html">Assistents i xatbots amb IA</a>
-      <a href="./recepcionista-ia.html#telefono">Recepcionista telefònica IA</a>
-      <a href="./#servicios">Automatització de reserves i documents</a>
+    <nav aria-label="Què fem">
+      <h2 class="foot-h">Què fem</h2>
+      <a href="./webs-3d.html">Webs 3D</a>
+      <a href="./recorridos-3d.html">Recorreguts 3D i entorns</a>
+      <a href="./soluciones-ia.html">Solucions IA</a>
+      <a href="./recepcionista-ia.html">Recepcionista IA</a>
       <a href="./camara-mesas.html">Analítica d'ocupació</a>
-      <a href="./webs-3d.html">Webs 3D i programari</a>
     </nav>
     <nav aria-label="Estudi">
       <h2 class="foot-h">Estudi</h2>
-      <a href="./#como-funciona">Com treballem</a>
+      <a href="./#servicios">Serveis</a>
+      <a href="./#como-trabajamos">Com treballem</a>
       <a href="./#faq">Preguntes freqüents</a>
-      <a href="./#demos">Demos</a>
       <a href="./#contacto">Contacte</a>
     </nav>
     <nav aria-label="Legal">
@@ -151,7 +175,7 @@
     <p><a href="./cookies.html">Sense galetes ni analítica.</a> · <a href="../webs-3d.html" lang="es">Castellano</a></p>
   </div>
 </footer>
-<script type="module" src="../assets/site.js?v=20261203h"></script>
+<script type="module" src="../assets/site.js?v=1fec8e74"></script>
 
 </body>
 </html>

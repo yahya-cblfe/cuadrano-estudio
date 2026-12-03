@@ -1,6 +1,9 @@
 // Cuadrano Estudio · site.js: small progressive enhancements. Everything works without it.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// every film ships as H.264 .mp4 + VP9 .webm (smaller); take the WebM where the browser plays it
+const webm = (() => { try { return document.createElement('video').canPlayType('video/webm; codecs="vp9"') === 'probably'; } catch { return false; } })();
+const vsrc = (u) => (webm && u ? u.replace(/\.mp4(\?|$)/, '.webm$1') : u);
 const ca = document.documentElement.lang === 'ca';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -24,12 +27,22 @@ if (!reduced) {
       const v = e.target.querySelector('video');
       if (!v) continue;
       if (e.isIntersecting) {
-        if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => e.target.classList.add('playing'), { once: true }); }
+        if (!v.src) { v.src = vsrc(v.dataset.src); v.addEventListener('playing', () => e.target.classList.add('playing'), { once: true }); }
         v.play().catch(() => {});
       } else v.pause();
     }
   }, { threshold: 0.35 });
-  $$('.demo, [data-loop]').forEach((f) => vio.observe(f));
+  $$('.demo, [data-loop], [data-autoplay]').forEach((f) => vio.observe(f));
+}
+
+// ---- pointer spotlight on cards
+if (matchMedia('(pointer: fine)').matches) {
+  addEventListener('pointermove', (e) => {
+    const c = e.target.closest?.('[data-spot]');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', `${e.clientX - r.left}px`); c.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }, { passive: true });
 }
 
 // ---- example chat plays once when visible
@@ -144,69 +157,119 @@ if (form) {
   });
 }
 
-// ---- 3D walkthroughs (recorridos-3d.html): three.js + model load only when the visitor presses "Entrar"
-const walks = $$('[data-walk]');
-if (walks.length) {
-  const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
-  const lowMem = (navigator.deviceMemory ?? 8) <= 2;
-  const coarse = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-  const W = ca
-    ? { load: 'Carregant el recorregut…', pct: 'Carregant el model', fail: "No s'ha pogut carregar el 3D en aquest dispositiu. Al costat tens imatges del recorregut.", no3d: 'Aquest dispositiu no pot mostrar el 3D. Al costat tens imatges del recorregut.' }
-    : { load: 'Cargando el recorrido…', pct: 'Cargando el modelo', fail: 'No se ha podido cargar el 3D en este dispositivo. Al lado tienes imágenes del recorrido.', no3d: 'Este dispositivo no puede mostrar el 3D. Al lado tienes imágenes del recorrido.' };
-  let active = null; // { stage, api }
-  const close = () => {
-    if (!active) return;
-    const { stage, api } = active; active = null;
-    if (document.fullscreenElement === stage) document.exitFullscreen?.();
-    api?.dispose(); stage.classList.remove('live', 'loading');
-    stage.querySelector('[data-walk-go]')?.focus({ preventScroll: true });
+// ---- hero film: starts after the page has loaded (the poster is the LCP), never with reduced motion / Save-Data
+const hv = $('[data-hero-video]');
+if (hv && !reduced && !navigator.connection?.saveData) {
+  const v = $('video', hv);
+  const small = matchMedia('(max-width: 760px)').matches;
+  const start = () => {
+    v.src = vsrc(small ? v.dataset.srcM : v.dataset.src);
+    v.addEventListener('playing', () => hv.classList.add('playing'), { once: true });
+    v.play().catch(() => {});
   };
-  for (const card of walks) {
-    const stage = card.querySelector('.walk-stage'), go = card.querySelector('[data-walk-go]'), msg = card.querySelector('[data-walk-load]');
-    const fail = (t) => { msg.hidden = false; msg.dataset.err = ''; msg.textContent = t; stage.classList.remove('loading'); go.hidden = true; };
-    if (!gl || lowMem) { fail(W.no3d); continue; }
-    stage.addEventListener('walk:exit', close);
-    go.addEventListener('click', async () => {
-      close();
-      const me = { stage, api: null }; active = me;
-      stage.classList.add('loading'); msg.hidden = false; delete msg.dataset.err; msg.textContent = W.load;
-      try {
-        const m = await import('./walk3d.js');
-        const api = await m.mountWalk(stage, { id: card.dataset.walk, lang: ca ? 'ca' : 'es', mobile: coarse,
-          onProgress: (f) => { msg.textContent = `${W.pct} · ${Math.round(f * 100)} %`; } });
-        if (active !== me) { api.dispose(); return; }
-        me.api = api; msg.hidden = true; stage.classList.remove('loading'); stage.classList.add('live');
-        stage.querySelector('.walk-canvas')?.focus({ preventScroll: true });
-      } catch (e) {
-        console.warn('[walk3d]', e); if (active === me) active = null; fail(W.fail);
-      }
-    });
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+  const kick = () => idle(start, { timeout: 2000 });
+  document.readyState === 'complete' ? kick() : addEventListener('load', kick, { once: true });
+  new IntersectionObserver((es) => { for (const e of es) if (v.src) (e.isIntersecting ? v.play().catch(() => {}) : v.pause()); }).observe(hv);
+}
+
+// ---- 3D viewers: first-person walk (GLB) or 360° rooms (panoramas), loaded only on demand
+const SCN = $('#viewer-scenes') ? JSON.parse($('#viewer-scenes').textContent) : null;
+const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+const coarse = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+const VW = ca
+  ? { load: 'Carregant…', pct: 'Carregant el model', fail: "Aquest dispositiu no pot mostrar el 3D. Aquí tens una imatge de l'escena." }
+  : { load: 'Cargando…', pct: 'Cargando el modelo', fail: 'Este dispositivo no puede mostrar el 3D. Aquí tienes una imagen de la escena.' };
+function viewerFallback(stage, sc) {
+  const d = document.createElement('div'); d.className = 'viewer-fallback';
+  const im = document.createElement('img'); im.src = sc.poster; im.alt = '';
+  const p = document.createElement('p'); p.textContent = VW.fail;
+  d.append(im, p); stage.append(d);
+}
+// resolves to the mounted viewer ({dispose}) or null when the device can't show 3D
+async function mountViewer(stage, id) {
+  const sc = SCN[id], msg = $('[data-walk-load]', stage);
+  if (!hasGL || (navigator.deviceMemory ?? 8) <= 2) { viewerFallback(stage, sc); return null; }
+  msg.hidden = false; msg.textContent = VW.load; stage.classList.add('loading');
+  const lang = ca ? 'ca' : 'es';
+  try {
+    const v = sc.kind === 'pano'
+      ? await import('./pano360.js?v=34cb8634a2').then((m) => m.mountPano(stage, { rooms: sc.rooms, lang, mobile: coarse }))
+      : await import('./walk3d.js?v=34cb8634a2').then((m) => m.mountWalk(stage, { id, lang, mobile: coarse, onProgress: (f) => { msg.textContent = `${VW.pct} · ${Math.round(f * 100)} %`; } }));
+    msg.hidden = true; stage.classList.remove('loading'); stage.classList.add('live');
+    stage.querySelector('canvas')?.focus({ preventScroll: true });
+    return v;
+  } catch (e) {
+    console.warn('[viewer]', e); msg.hidden = true; stage.classList.remove('loading'); viewerFallback(stage, sc); return null;
   }
 }
 
-// ---- hero 3D: loaded late so it never delays first paint (see ARCHITECTURE.md §2)
-const stage = $('[data-hero3d]');
-if (stage) {
-  const q = new URLSearchParams(location.search);
-  const force = q.has('3d');
-  const coarse = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-  const saveData = navigator.connection?.saveData;
-  const lowMem = (navigator.deviceMemory ?? 8) <= 2;
-  const ok = force || (!reduced && !saveData && !lowMem);
-  const start = () => import('./hero3d.js').then((m) => m.mountHero(stage, { mobile: coarse, poster: q.has('poster') })).catch((e) => console.warn('[hero3d]', e));
-  if (ok) {
-    if (!force) {
-      // wait for the first interaction (on desktop the first mouse move), so a passive visit never pays for
-      // WebGL; until then the poster shows a still of the same scene
-      const evs = coarse ? ['pointerdown', 'touchstart', 'scroll', 'keydown'] : ['pointermove', 'pointerdown', 'wheel', 'scroll', 'keydown'];
-      const go = () => { evs.forEach((ev) => removeEventListener(ev, go)); (window.requestIdleCallback || setTimeout)(start); };
-      evs.forEach((ev) => addEventListener(ev, go, { once: true, passive: true }));
-    } else {
-      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-      const kick = () => idle(start, { timeout: 2500 });
-      document.readyState === 'complete' ? kick() : addEventListener('load', kick, { once: true });
-    }
-  }
+// full-screen page: visor-3d.html?s=<scene>
+const viewer = $('[data-viewer]');
+if (viewer && SCN) {
+  const q = new URLSearchParams(location.search).get('s');
+  const id = SCN[q] ? q : 'casa';
+  document.title = `${SCN[id].title} · Cuadrano Estudio`;
+  $('[data-viewer-title]').textContent = SCN[id].title;
+  const stage = $('.walk-stage', viewer);
+  stage.addEventListener('walk:exit', () => { location.href = `${viewer.dataset.back}#${id}`; });
+  mountViewer(stage, id);
+}
+
+// large inline viewer with scene tabs (recorridos-3d.html#visor)
+const iv = $('[data-inline-viewer]');
+if (iv && SCN) {
+  let id = 'casa', cur = null, busy = false;
+  const poster = $('.walk-poster', iv), go = $('[data-go]', iv), desc = $('[data-vdesc]'), full = $('[data-vfull]');
+  const reset = () => {
+    cur?.dispose?.(); cur = null;
+    iv.classList.remove('live', 'loading');
+    $$('.viewer-fallback', iv).forEach((n) => n.remove());
+  };
+  const start = async () => {
+    if (busy) return; busy = true;
+    const want = id; const v = await mountViewer(iv, want); busy = false;
+    if (want !== id) { v?.dispose?.(); iv.classList.remove('live'); return; } // tab changed while loading
+    cur = v;
+  };
+  const pick = (next, run) => {
+    if (next === id && !run) return;
+    id = next; reset();
+    poster.src = SCN[id].poster; if (desc) desc.textContent = SCN[id].desc; if (full) full.href = `visor-3d.html?s=${id}`;
+    $$('[data-vtabs] [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.scene === id)));
+    if (run) start();
+  };
+  $$('[data-vtabs] [role=tab]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.scene, iv.classList.contains('live'))));
+  go.addEventListener('click', start);
+  iv.addEventListener('walk:exit', () => reset());
+}
+
+// gallery filter (recorridos-3d.html#galeria)
+const gf = $('[data-gfilter]');
+if (gf) gf.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('button', gf).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  const f = b.dataset.f;
+  $$('[data-gal] .gcard').forEach((c) => { c.hidden = f !== '*' && !c.dataset.k.split(' ').includes(f); });
+});
+
+// mobile menu
+const mb = $('[data-menu]');
+if (mb) {
+  const nav = $('#nav');
+  const set = (o) => { mb.setAttribute('aria-expanded', String(o)); document.body.classList.toggle('menu-open', o); };
+  mb.addEventListener('click', () => set(mb.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+}
+
+// product demo clips (soluciones-ia): small muted loops, fetched and played only while on screen
+const clips = $$('video[data-clip]');
+if (clips.length && !reduced) {
+  const cio2 = new IntersectionObserver((es) => {
+    for (const e of es) e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause();
+  }, { threshold: 0.3 });
+  clips.forEach((v) => cio2.observe(v));
 }
 
 // ---- figures: count up once when visible (the real number is already in the HTML)
