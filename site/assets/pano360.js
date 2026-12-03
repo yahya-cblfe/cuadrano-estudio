@@ -34,7 +34,7 @@ export async function mountPano(host, { rooms, lang = 'es', mobile = false } = {
     return cache.get(url);
   };
   let yaw = rooms[0].yaw ?? 0, pitch = 0, fov = camera.fov, room = rooms[0], light = 'day', dirty = true, idle = true;
-  const url = (r, l) => `${BASE}${r.path}/${l}_a_${res}.webp?v=b8efbffa`;
+  const url = (r, l) => `${BASE}${r.path}/${l}_a_${res}.webp?v=89c91701`;
   async function show(r, l) {
     room = r; light = l;
     const t = await load(url(r, l));

@@ -27,7 +27,8 @@ if (!reduced) {
       const v = e.target.querySelector('video');
       if (!v) continue;
       if (e.isIntersecting) {
-        if (!v.src) { v.src = vsrc(v.dataset.src); v.addEventListener('playing', () => e.target.classList.add('playing'), { once: true }); }
+        // phones / Save-Data get the 1080p cut when one exists (data-src-m)
+        if (!v.src) { v.src = vsrc((v.dataset.srcM && (matchMedia('(max-width: 900px)').matches || navigator.connection?.saveData)) ? v.dataset.srcM : v.dataset.src); v.addEventListener('playing', () => e.target.classList.add('playing'), { once: true }); }
         v.play().catch(() => {});
       } else v.pause();
     }
@@ -194,8 +195,8 @@ async function mountViewer(stage, id) {
   const lang = ca ? 'ca' : 'es';
   try {
     const v = sc.kind === 'pano'
-      ? await import('./pano360.js?v=2be08e20af').then((m) => m.mountPano(stage, { rooms: sc.rooms, lang, mobile: coarse }))
-      : await import('./walk3d.js?v=2be08e20af').then((m) => m.mountWalk(stage, { id, lang, mobile: coarse, onProgress: (f) => { msg.textContent = `${VW.pct} · ${Math.round(f * 100)} %`; } }));
+      ? await import('./pano360.js?v=807413e604').then((m) => m.mountPano(stage, { rooms: sc.rooms, lang, mobile: coarse }))
+      : await import('./walk3d.js?v=807413e604').then((m) => m.mountWalk(stage, { id, lang, mobile: coarse, onProgress: (f) => { msg.textContent = `${VW.pct} · ${Math.round(f * 100)} %`; } }));
     msg.hidden = true; stage.classList.remove('loading'); stage.classList.add('live');
     stage.querySelector('canvas')?.focus({ preventScroll: true });
     return v;

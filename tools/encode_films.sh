@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Encode the Cycles frame sequences into web films: H.264 .mp4 (faststart) + VP9 .webm, 1080p, 24 fps, muted,
+# run 6: CRF 18 / VP9 CRF 31, capped 9 Mbps (was CRF 23 capped 2 Mbps, visibly blocky in dark/foliage areas),
 # shots joined with 0.6 s crossfades. Also the home hero loop (1080p + 720p) and its posters.
 #   tools/encode_films.sh casa|villa|masia|hero
 set -eu
@@ -27,8 +28,8 @@ film() {
   local tot; tot=$(python3 -c "print($acc-$XF*($k-1))")
   fc+="${cur}scale=1920:1080:flags=lanczos,fade=in:st=0:d=0.4,fade=out:st=$(python3 -c "print(round($tot-0.5,3))"):d=0.5[v]"
   ffmpeg -hide_banner -loglevel error -y "${args[@]}" -filter_complex "$fc" -map "[v]" -an \
-    -c:v libx264 -preset slow -crf 23 -maxrate 2.0M -bufsize 4M -profile:v high -pix_fmt yuv420p -movflags +faststart "$out.mp4"
-  ffmpeg -hide_banner -loglevel error -y -i "$out.mp4" -an -c:v libvpx-vp9 -crf 37 -b:v 1.8M \
+    -c:v libx264 -preset slow -crf ${CRF:-18} -maxrate ${MAXR:-9M} -bufsize 18M -profile:v high -pix_fmt yuv420p -movflags +faststart "$out.mp4"
+  ffmpeg -hide_banner -loglevel error -y -i "$out.mp4" -an -c:v libvpx-vp9 -crf ${VCRF:-31} -b:v ${MAXR:-9M} \
     -row-mt 1 -deadline good -cpu-used 2 -pix_fmt yuv420p "$out.webm"
   ls -la "$out.mp4" "$out.webm"; echo "duration $tot s"
 }

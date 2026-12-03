@@ -20,6 +20,7 @@ SCENE = args[0] if args else 'villa'
 TEST = '--test' in args
 DO_STILLS = '--stills' in args
 DO_VIDEO = '--video' in args
+FILM = '--film' in args
 
 
 def opt(k, d=None):
@@ -351,13 +352,24 @@ def use_gpu(samples):
     c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .012; c.use_denoising = True
     try: c.denoiser = 'OPTIX'
     except TypeError: pass
+    if FILM:   # run 6 quality: OIDN with albedo+normal guiding, tighter noise threshold, camera motion blur
+        c.adaptive_threshold = float(opt('--thr', .008)); c.adaptive_min_samples = 32
+        try: c.denoiser = 'OPENIMAGEDENOISE'
+        except TypeError as e: print('denoiser', e)
+        c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'
+        try: c.denoising_quality = 'HIGH'
+        except Exception: pass
+        try: c.denoising_use_gpu = True
+        except Exception: pass
+        scene.render.use_motion_blur = True; scene.render.motion_blur_shutter = .5
+        c.sample_clamp_indirect = 6.0
     c.max_bounces = 8; c.diffuse_bounces = 4; c.glossy_bounces = 4; c.transmission_bounces = 8; c.transparent_max_bounces = 16
     c.caustics_reflective = False; c.caustics_refractive = False; c.blur_glossy = 1.0
     scene.render.use_persistent_data = True
     try:
         scene.view_settings.view_transform = 'AgX'; scene.view_settings.look = 'AgX - Medium High Contrast'
     except Exception as e: print('look', e)
-    scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
+    scene.render.resolution_x, scene.render.resolution_y = int(opt('--w', 1920)), int(opt('--h', 1080))
     scene.render.resolution_percentage = int(opt('--pct', 50 if TEST else 100))
 
 
@@ -375,7 +387,7 @@ def aim(pos, tgt, lens, dof=None):
 
 
 def game_guard():
-    while os.system("pgrep -x -i 'cs2|gamescope|dota2|ShadowOfMordor.*' >/dev/null") == 0:
+    while os.system("pgrep -x -i 'cs2|gamescope|dota2|ShadowOfMordor.*|reaper' >/dev/null") == 0:
         print('game running - paused', flush=True); time.sleep(120)
 
 
@@ -432,9 +444,132 @@ def smooth(t):
     return t * t * (3 - 2 * t) * .7 + t * .3
 
 
+# ------------------------------------------------------------------ run 6: film polish + keyframed 1440p30 films
+TEXK = dict(Stone=1.7, Terracotta=1.5, Oak=2.2, Deck=1.4, Pavers=1.3, Gravel=1.6, RoofTiles=1.3, Plaster=1.5, Render=1.4, Wood=1.5, Bark=1.0)
+
+
+def polish():
+    """Cycles-only material fixes: denser texture tiling (stones/tiles/wood grain read at real size, not stretched)
+    and a low-frequency colour variation so repeats don't show; slightly softer, warmer interior plaster."""
+    for m in bpy.data.materials:
+        k = TEXK.get(m.name)
+        if not k or not m.use_nodes: continue
+        nt = m.node_tree; texs = [n for n in nt.nodes if n.type == 'TEX_IMAGE']
+        if not texs: continue
+        uv = nt.nodes.new('ShaderNodeTexCoord'); mp_ = nt.nodes.new('ShaderNodeMapping'); mp_.inputs['Scale'].default_value = (k, k, k)
+        nt.links.new(uv.outputs['UV'], mp_.inputs['Vector'])
+        for t in texs: nt.links.new(mp_.outputs['Vector'], t.inputs['Vector'])
+        b = bsdf(m); lk = next((l for l in nt.links if l.to_socket == b.inputs['Base Color']), None)
+        if lk:   # macro variation +-8 % (object-space noise, large scale) multiplied onto the base colour
+            src_ = lk.from_socket
+            nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .35; nz.inputs['Detail'].default_value = 3
+            nt.links.new(nt.nodes.new('ShaderNodeTexCoord').outputs['Object'], nz.inputs['Vector'])
+            mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = .9; mr.inputs['To Max'].default_value = 1.08
+            nt.links.new(nz.outputs['Fac'], mr.inputs['Value'])
+            mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1
+            nt.links.new(src_, mx.inputs[6]); nt.links.new(mr.outputs['Result'], mx.inputs[7]); nt.links.new(mx.outputs[2], b.inputs['Base Color'])
+
+
+def load_whole(aid, pick=None):
+    """All mesh parts of a Poly Haven .blend in ONE collection (frame + glass, pot + plant), real-world scale."""
+    key = ('whole', aid, pick)
+    if key in _assets: return _assets[key]
+    f = glob.glob(f'{PHB}/{aid}/*.blend')[0]
+    with bpy.data.libraries.load(f, link=False) as (s_, d):
+        d.objects = s_.objects
+    c = bpy.data.collections.new(f'{aid}:whole'); C_ASSETS.children.link(c)
+    zs = []; xs = []; ys = []
+    for o in d.objects:
+        if o is None: continue
+        if o.type != 'MESH' or (pick and not re.search(pick, o.name)): bpy.data.objects.remove(o); continue
+        c.objects.link(o); W_ = [o.matrix_basis @ Vector(v) for v in o.bound_box]
+        zs += [v.z for v in W_]; xs += [v.x for v in W_]; ys += [v.y for v in W_]
+    c.instance_offset = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, 0)   # variants sit side by side: centre this one
+    c['h'] = max(zs) - min(zs); c['zmin'] = min(zs); _assets[key] = c
+    return c
+
+
+def dress():
+    """Fill the bare masia porch: CC0 lanterns (with a warm candle light) down the long table, tall plants in the corners."""
+    if SCENE != 'masia': return
+    lan = load_whole('Lantern_01'); pot = load_whole('pachira_aquatica_01', r'_d$')
+    for y in (8.0, 9.75, 11.5):
+        s_ = .3 / lan['h']; place(lan, (11.2, y, .805 - lan['zmin'] * s_), rnd.uniform(0, 6.28), s_, 'Lantern')
+        l = bpy.data.objects.new('Candle', bpy.data.lights.new('Candle', 'POINT')); l.location = (11.2, y, .93)
+        l.data.color = lin(0xffb46b); l.data.shadow_soft_size = .03; l['e'] = 6; C_CINE.objects.link(l); LAMPS.append(l)
+    for x, y in ((9.4, 12.9), (13.0, 12.9), (14.0, 7.0)):
+        s_ = 1.5 / pot['h']; place(pot, (x, y, .02 - pot['zmin'] * s_), rnd.uniform(0, 6.28), s_, 'Pot')
+
+
+def _orbit(c, r, h, a0, a1, n=7):
+    return [(c[0] + r * math.cos(math.radians(a0 + (a1 - a0) * i / (n - 1))), c[1] + r * math.sin(math.radians(a0 + (a1 - a0) * i / (n - 1))), h) for i in range(n)]
+
+
+# afternoon sun under a blue, partly cloudy sky: warm key light, crisp shadows, no grey overcast look
+WARM = dict(kind='day', az=-65, el=16, strength=.85, sun_w=5.0, sun_col=(1, .8, .58), lamp=.4, glow=6, exposure=.15)
+EVE = dict(kind='golden', az=-75, el=6, strength=.8, sun_w=3.2, sun_col=(1, .62, .38), lamp=1.2, glow=22, exposure=.55)
+MAS = dict(kind='day', az=-72, el=9, strength=.7, sun_w=4.5, sun_col=(1, .68, .42), lamp=.9, glow=14, exposure=.35)
+INT = dict(kind='day', az=200, el=24, strength=1.2, sun_w=5.0, sun_col=(1, .9, .78), exposure=.75, lamp=.25, glow=4)
+# (shot, seconds, camera path points, target path points, lens, light); paths are smooth Bezier curves
+FILMS = {
+    'villa': [
+        ('f1', 5.5, [(2.0, -27.0, 1.7), (1.4, -20.0, 1.7), (1.0, -14.0, 1.65)], [(0.0, 4.0, 2.6), (0.0, 3.5, 2.3), (-.5, 3.0, 2.0)], 24, WARM),
+        ('f2', 4.5, [(10.5, -13.5, 1.5), (9.6, -11.8, 1.5), (8.4, -10.2, 1.5)], [(-3.0, -3.0, 1.4), (-3.5, -2.2, 1.4), (-4.2, -1.4, 1.4)], 22, WARM),
+        ('f3', 4.5, [(-11.5, -10.5, 1.25), (-10.0, -12.0, 1.25), (-8.0, -12.8, 1.25)], [(-1.0, 2.0, 1.6), (0.0, 2.0, 1.6), (1.0, 2.2, 1.6)], 20, WARM),
+        ('f4', 5.5, _orbit((0.0, 0.0), 21.0, 8.0, -140, -75), [(0.0, 1.0, 1.2)] * 3, 26, WARM),
+    ],
+    'masia': [
+        ('f1', 5.5, _orbit((1.0, 6.0), 30.0, 11.0, -120, -70), [(1.0, 7.0, 3.0)] * 3, 28, MAS),
+        ('f2', 5.0, [(-9.5, -8.0, 1.6), (-6.2, -8.2, 1.6), (-3.0, -7.5, 1.6)], [(2.0, 6.0, 3.2), (5.0, 7.0, 2.9), (8.0, 8.0, 2.6)], 22, MAS),
+        ('f3', 4.5, [(13.4, 3.8, 1.55), (13.2, 5.2, 1.55), (13.0, 6.6, 1.55)], [(10.6, 11.0, .85), (10.4, 11.8, .85), (10.2, 12.6, .85)], 24, MAS),
+    ],
+}
+
+
+def _path(pts, t):
+    """De Casteljau Bezier through the control points (smooth, no kinks)."""
+    P = [Vector(p) for p in pts]
+    while len(P) > 1:
+        P = [P[i].lerp(P[i + 1], t) for i in range(len(P) - 1)]
+    return P[0]
+
+
+def _ease(t):
+    s = t * t * t * (t * (6 * t - 15) + 10)       # smootherstep: zero velocity + acceleration at both ends
+    return .7 * s + .3 * t                          # keep a little drift so the crossfades never sit on a dead stop
+
+
+def film():
+    fps = int(opt('--fps', 30)); scene.render.fps = fps; ext = opt('--ext', 'png')
+    W = int(opt('--w', 2560)); tag = opt('--tag', f'{W}')
+    for k, secs, P, T, lens, L in FILMS[SCENE]:
+        if ONLY and k not in ONLY: continue
+        light(**L); n = int(round(secs * fps))
+        cam.animation_data_clear(); cam.data.animation_data_clear()
+        for f in range(-1, n + 1):          # one key per frame (plus one either side for the motion-blur shutter)
+            t = _ease(min(1, max(0, f / (n - 1))))
+            aim(_path(P, t), _path(T, t), lens)
+            for prop in ('location', 'rotation_euler'): cam.keyframe_insert(prop, frame=f + 1)
+            cam.data.keyframe_insert('lens', frame=f + 1); cam.data.keyframe_insert('shift_y', frame=f + 1)
+        frames = [n // 2] if TEST else list(range(n))
+        if opt('--frames'):
+            a_, b_ = map(int, opt('--frames').split('-')); frames = [f for f in frames if a_ <= f <= b_]
+        for f in frames:
+            fn = f'{OUT}6/{SCENE}/{"test_" if TEST else ""}{k}/{f:04d}.{ext}'
+            if os.path.exists(fn) and not TEST: continue
+            scene.frame_set(f + 1)
+            if ext == 'png':
+                scene.render.image_settings.file_format = 'PNG'; scene.render.image_settings.color_depth = '8'; scene.render.image_settings.compression = 15
+            else:
+                scene.render.image_settings.file_format = 'JPEG'; scene.render.image_settings.quality = 96
+            render_to(fn)
+
+
 def main():
     use_gpu(int(opt('--samples', 384 if DO_STILLS and not DO_VIDEO else 48)))
     swap_trees(); foliage_pass(); glass_water(); grass(); far_pines(); lamps()
+    if FILM:
+        polish(); dress(); film(); print('CINE DONE', SCENE, flush=True); return
     S = SHOTS[SCENE]
     if DO_STILLS:
         scene.render.image_settings.file_format = 'PNG'; scene.render.image_settings.color_depth = '8'

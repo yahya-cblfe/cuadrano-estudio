@@ -27,7 +27,8 @@ if (!reduced) {
       const v = e.target.querySelector('video');
       if (!v) continue;
       if (e.isIntersecting) {
-        if (!v.src) { v.src = vsrc(v.dataset.src); v.addEventListener('playing', () => e.target.classList.add('playing'), { once: true }); }
+        // phones / Save-Data get the 1080p cut when one exists (data-src-m)
+        if (!v.src) { v.src = vsrc((v.dataset.srcM && (matchMedia('(max-width: 900px)').matches || navigator.connection?.saveData)) ? v.dataset.srcM : v.dataset.src); v.addEventListener('playing', () => e.target.classList.add('playing'), { once: true }); }
         v.play().catch(() => {});
       } else v.pause();
     }

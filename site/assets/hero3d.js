@@ -89,7 +89,7 @@ export async function mountHero(stage, { mobile = false, poster = false } = {}) 
   const sats = [];
   const fallbackMat = new THREE.MeshPhysicalMaterial({ color: 0xf2eee7, roughness: 0.25, clearcoat: 1 });
   const loaded = MODELS.map((id, i) => new Promise((res) => {
-    loader.load(`${BASE}models/${id}.glb?v=b8efbffa`, (g) => res(g.scene), undefined, () => res(new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 3), fallbackMat)));
+    loader.load(`${BASE}models/${id}.glb?v=89c91701`, (g) => res(g.scene), undefined, () => res(new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 3), fallbackMat)));
   }).then((obj) => {
     const size = { tooth: 0.78, wine_glass: 0.95, lemon: 0.62, pet_ball: 0.5 }[id] ?? 0.6;
     const piv = fitModel(obj, size);
