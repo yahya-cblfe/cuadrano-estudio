@@ -11,7 +11,7 @@ for sc in "$@"; do
   for k in ${SHOTS[$sc]}; do
     while pgrep -x -i "$GAMES" >/dev/null; do echo "game running - waiting"; sleep 120; done
     flock $L nice -n 5 blender -b --factory-startup -P tools/blender/cinema.py -- $sc --film --only $k \
-      --w 2560 --h 1440 --samples ${SPP:-128} --ext jpg 2>&1 | grep -E "RENDERED|Error|Traceback|paused|CINE" | awk 'NR%30==1 || /Error|Traceback|paused|CINE/'
+      --w 2560 --h 1440 --samples ${SPP:-$([ $sc = masia ] && echo 64 || echo 128)} --ext jpg 2>&1 | grep -E "RENDERED|Error|Traceback|paused|CINE" | awk 'NR%30==1 || /Error|Traceback|paused|CINE/'
     echo "SHOT_DONE $sc $k $(date +%T)"
   done
   echo "SCENE_DONE $sc $(date +%T)"
