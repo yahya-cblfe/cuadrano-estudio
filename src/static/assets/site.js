@@ -208,7 +208,7 @@ async function mountViewer(stage, id) {
   try {
     const v = sc.kind === 'pano'
       ? await import('./pano360.js').then((m) => m.mountPano(stage, { rooms: sc.rooms, lang, mobile: coarse }))
-      : await import('./walk3d.js').then((m) => m.mountWalk(stage, { id, lang, mobile: coarse, onProgress: (f) => { msg.textContent = `${VW.pct} · ${Math.round(f * 100)} %`; } }));
+      : await import('./walk3d.js').then((m) => m.mountWalk(stage, { id, lang, mobile: coarse, onProgress: (f) => { msg.textContent = `${VW.pct} · ${Math.round(f * 100)}${LANG === 'en' ? '' : ' '}%`; } }));
     msg.hidden = true; stage.classList.remove('loading'); stage.classList.add('live');
     stage.querySelector('canvas')?.focus({ preventScroll: true });
     return v;
@@ -265,6 +265,39 @@ if (gf) gf.addEventListener('click', (e) => {
   const f = b.dataset.f;
   $$('[data-gal] .gcard').forEach((c) => { c.hidden = f !== '*' && !c.dataset.k.split(' ').includes(f); });
 });
+
+// ---- language suggestion (never a redirect): the browser prefers another of our languages -> offer this same page
+// in it, worded in that language. Hidden for the rest of the session once dismissed or after any switcher click.
+const LBK = 'cq-lang';
+const lbSeen = (set) => { try { if (set) sessionStorage.setItem(LBK, '1'); return !!sessionStorage.getItem(LBK); } catch { return false; } };
+$$('.lang a[hreflang], .foot-bottom a[hreflang]').forEach((a) => a.addEventListener('click', () => lbSeen(true)));
+const lbWant = (() => { // first browser language we have an answer for; anything else (fr, de, …) reads English best
+  for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || '']) {
+    const p = l.toLowerCase().split('-')[0];
+    if (p === 'ca' || p === 'en') return p;
+    if (['es', 'gl', 'eu'].includes(p)) return 'es';
+  }
+  return navigator.languages?.length || navigator.language ? 'en' : null; // no language at all: suggest nothing
+})();
+const lbTo = lbWant && $(`.lang a[hreflang="${lbWant}"]`); // the header switcher already links to this page in each language
+if (bar && lbTo && lbWant !== LANG && !/404\.html$/.test(lbTo.pathname) && !lbSeen()) { // 404: language is swapped by path
+  const T = {
+    es: ['Sugerencia de idioma', 'Esta página también está en castellano.', 'Ver en castellano', 'Cerrar'],
+    ca: ["Suggeriment d'idioma", 'Aquesta pàgina també està en català.', 'Veure-la en català', 'Tanca'],
+    en: ['Language suggestion', 'This page is also available in English.', 'View in English', 'Close'],
+  }[lbWant];
+  const lb = document.createElement('div');
+  lb.className = 'lb'; lb.lang = lbWant; lb.setAttribute('role', 'region'); lb.setAttribute('aria-label', T[0]);
+  lb.innerHTML = `<div class="wrap"><div class="lb-in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><p>${T[1]}</p><a href="${lbTo.getAttribute('href')}" hreflang="${lbWant}">${T[2]}</a><button type="button" aria-label="${T[3]}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>`;
+  $('a', lb).addEventListener('click', () => lbSeen(true));
+  $('button', lb).addEventListener('click', () => {
+    const had = lb.contains(document.activeElement);
+    lbSeen(true); lb.remove();
+    if (had) $('.lang a[aria-current]')?.focus(); // keyboard users land back on the language switcher
+  });
+  bar.after(lb);
+  addEventListener('pageshow', (e) => { if (e.persisted && lbSeen()) lb.remove(); }); // Back from the other language (bfcache)
+}
 
 // mobile menu
 const mb = $('[data-menu]');

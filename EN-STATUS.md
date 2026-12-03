@@ -118,4 +118,38 @@ The first pass was already live and solid. This pass looked for what an internat
 - **Languages claim.** "Spanish and Catalan as standard" (3D websites) was left as in Spanish. If English is also standard, say so on the Spanish site first.
 - Still open from §4: Worker redeploy for no-JS EN posts; ceramics demo is ES/CA only. Not changed: `manifest.webmanifest` is Spanish (`lang: es`), and JSON-LD `areaServed` is "Empordà" in all languages.
 
-Status: done, review pass applied (pushed to main; Worker redeploy optional, for no-JS EN posts)
+## 6. Second review pass (2026-12-03, lead + two Opus agents)
+
+Starting point: the site was live and passing QA, with one unfinished, uncommitted piece in the worktree (the language-suggestion pill). I judged the highest-value remaining work to be (a) getting foreign visitors who land on the Spanish page over to English, (b) an independent test of that pill before shipping it, and (c) the English "machine layer" nobody had audited. One Opus agent reviewed the pill in a real browser at 9 widths and 5 browser locales (read-only); another audited and fixed the machine layer.
+
+**Most serious finding: the mobile menu button was off-screen on 360 and 375 px phones (all three languages).**
+- Cause: the three-language pill from run 7 made the header 402 px wide. The bar clips its overflow, so it never showed as page overflow and QA at 390 px missed it. At 320 px the EN link was cut off too.
+- Fix (`site.css`): below 400 px the brand name, gaps and switcher padding tighten; below 360 px only the logo mark shows (the link keeps its "Cuadrano Estudio, home" label). Measured at 320, 340, 360, 375 and 390 px in ES/CA/EN: everything is on screen.
+- `check.mjs` now asserts this at 320 to 900 px, so it can't come back unnoticed.
+
+**New: language suggestion pill** (`site.js`, `site.css`)
+- If the browser prefers another of the site's languages, a small pill under the top bar offers the same page in it, worded in that language ("View in English", "Ver en castellano", "Veure-la en català"). It is never a redirect. Browsers in any other language (fr, de…) on ES/CA pages are offered English.
+- It is hidden for the rest of the tab session after dismissing it or clicking any language link. That uses `sessionStorage` key `cq-lang`, written only on that click: no cookie, no localStorage. It is not shown on the 404 page or the full-screen 3D viewer.
+- Fixed after the review: the full-width version covered the breadcrumb at 641 to about 720 px, so the compact version now applies up to 860 px; it is removed if the page comes back from the browser's Back cache; a browser reporting no language gets no suggestion; the close button has a larger tap area.
+- Checked and fine: no layout shift or overflow, doesn't block clicks beside it, hidden under the open mobile menu, clear of the cookie banner, focus order and screen-reader labels, reduced motion.
+- Not tested: real Safari/Firefox (the Back-cache fix is reasoned, not observed), a real screen reader.
+
+**English machine layer**
+- **Manifest:** EN pages linked the Spanish `manifest.webmanifest`. The build now writes `site/en/manifest.webmanifest` (`lang: en`, English description translated from the Spanish, same icons) and EN pages link it.
+- **Screen readers:** "Memoria Técnica de Diseño" and "autónomo" in English text are now marked `lang="es"`.
+- **Viewer loading text:** English shows "42%" instead of "42 %".
+- **Clean, no change needed:** JSON-LD, titles, meta and og/twitter tags, every `alt`/`aria-label`/`title`/`placeholder`, the no-JS message, all JS strings (form, viewers), viewer JSON names. A script checked canonical, hreflang (es/ca/en/x-default, reciprocal) and the sitemap for all 36 pages: all consistent.
+- Spanish and Catalan pages changed only in the `site.js`/`site.css` version hashes.
+
+**Checks on the final build:** `qa4.mjs`: **QA4 PASSED** (36 pages × 2 widths, 156 local URLs). `check.mjs`: **ALL CHECKS PASSED** (156 links, form in es/ca/en, pill per locale, header fit and pill layout at 320 to 900 px, viewers on desktop and mobile incl. EN). New screenshots in `site-review/run7/`: `1440-es_langbar.jpg`, `390-es_langbar.jpg`, `390-en_langbar-es.jpg`, `360-en_header-langbar-es.jpg`, `320-es_header-langbar.jpg`, `700-en_creditos-langbar-es.jpg`.
+
+**Live site (before this push):** `/en/` pages, sitemap, `og-en.jpg` and robots return 200 and match main.
+
+**New points for Yahya**
+- **Cloudflare Email Obfuscation is on.** The live site rewrites every `estudio@cuadrano.com` to "[email protected]" until a Cloudflare script runs, so crawlers and no-JS visitors never see the address (including in the privacy page's table). Switch it off in the Cloudflare dashboard (Scrape Shield) if you want the address readable. Not in the repo.
+- **Cookie policy and `cq-lang`.** The policy lists the `cq-consent` key but not the new session-only `cq-lang`. Nothing in it is made false, but it is incomplete. Also already inexact before today: "Si las rechazas, no se instala nada" (rejecting still saves `cq-consent`). Legal text, so not changed; one sentence in each language would cover both.
+- **Pill dismissal is per tab.** A Catalan reader with a Spanish-language browser sees "Ver en castellano" again in each new tab. Remembering it longer needs localStorage, which belongs in the cookie policy first.
+- **Catalan still uses the Spanish manifest** (same one-step fix as English if wanted).
+- Still open from §5: the "we work remotely" sentence, Google in the privacy policy, the languages claim, Worker redeploy, ceramics demo in ES/CA only.
+
+Status: done, second review pass applied (see §6; pushed to main; Worker redeploy optional, for no-JS EN posts)

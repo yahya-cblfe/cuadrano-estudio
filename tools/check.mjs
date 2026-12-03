@@ -1,7 +1,7 @@
 // Full-site QA (local server, SwiftShader): every ES/CA/EN page on desktop + mobile.
 // Checks: console/page errors, failed requests, third-party requests, horizontal overflow, cookies + storage,
 // every internal link and #anchor, the contact form (consent required, mailto fallback), and the 3D walkthroughs
-// (load on click, move, day/night, exit). Usage: node tools/check.mjs   (needs ./serve-local.sh)
+// (load on click, move, day/night, exit), and the language suggestion bar (per browser locale). Usage: node tools/check.mjs   (needs ./serve-local.sh)
 import { launch, BASE, sleep } from './pw.mjs';
 const PAGES = ['', 'soluciones-ia.html', 'webs-3d.html', 'recorridos-3d.html', 'recepcionista-ia.html', 'camara-mesas.html', 'privacidad.html', 'aviso-legal.html', 'cookies.html', 'creditos.html', '404.html', 'visor-3d.html'];
 const URLS = PAGES.flatMap((p) => [`/${p}`, `/ca/${p}`, `/en/${p}`]);
@@ -98,6 +98,60 @@ notes.push(`internal links checked: ${[...links.keys()].filter((h) => h.startsWi
   }
   await ctx.close();
 }
+
+// ---- language suggestion: shown only when the browser prefers another of our languages, links to the same page there,
+// stays hidden for the session after dismiss or a switcher click (sessionStorage only: no cookie, no localStorage)
+for (const [vp, opts] of Object.entries(VPS)) {
+  const lb = async (locale, path, steps = async () => {}) => {
+    const ctx = await b.newContext({ ...opts, locale }); const p = await ctx.newPage();
+    await p.goto(BASE + path, { waitUntil: 'load' }); await steps(p);
+    const r = await p.evaluate(() => { const a = document.querySelector('.lb a'); return { href: a?.href ?? null, lang: document.querySelector('.lb')?.lang, ls: localStorage.length, cookie: document.cookie }; });
+    await ctx.close(); return r;
+  };
+  const want = (tag, r, href, lang) => {
+    if (r.href !== href || (href && r.lang !== lang)) problems.push(`${vp} langbar ${tag}: got ${r.href} (${r.lang}), want ${href}`);
+    else notes.push(`${vp} langbar ${tag}: ${href ? `offers ${href.slice(origin.length)} (${lang})` : 'none'} ok`);
+    if (r.ls || r.cookie) problems.push(`${vp} langbar ${tag}: localStorage/cookie used`);
+  };
+  want('en-US on /', await lb('en-US', '/'), `${origin}/en/`, 'en');
+  want('es-ES on /', await lb('es-ES', '/'), null);
+  want('es-ES on /en/', await lb('es-ES', '/en/'), `${origin}/`, 'es');
+  want('ca-ES on /en/webs-3d.html', await lb('ca-ES', '/en/webs-3d.html'), `${origin}/ca/webs-3d.html`, 'ca');
+  want('en-US on /404.html', await lb('en-US', '/404.html'), null);
+  want('en-US on / after dismiss + reload', await lb('en-US', '/', async (p) => {
+    await p.click('.lb button'); if (await p.$('.lb')) problems.push(`${vp} langbar: still there after dismiss`);
+    await p.reload({ waitUntil: 'load' });
+  }), null);
+  want('es-ES on /en/ after switcher click + reload', await lb('es-ES', '/en/', async (p) => {
+    await p.evaluate(() => document.querySelector('.lang a[hreflang=en]').addEventListener('click', (e) => e.preventDefault()));
+    await p.click('.lang a[hreflang=en]'); await p.reload({ waitUntil: 'load' });
+  }), null);
+}
+
+// ---- header fit + language pill layout: the menu button and switcher stay on screen on small phones (the bar clips its
+// overflow, so a too-wide header never shows up as page overflow), and the pill never covers the breadcrumb or heading
+for (const w of [320, 360, 375, 390, 414, 641, 700, 860, 900]) {
+  for (const [locale, path] of [['es-ES', '/en/creditos.html'], ['en-US', '/creditos.html'], ['fr-FR', '/ca/creditos.html'], ['fr-FR', '/ca/']]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: 760 }, locale }); const p = await ctx.newPage();
+    await p.goto(BASE + path, { waitUntil: 'load' });
+    const r = await p.evaluate(() => {
+      const box = (s) => { const e = document.querySelector(s); const q = e?.getBoundingClientRect(); return q && q.width ? q : null; };
+      const out = (q) => q && (q.left < 0 || q.right > innerWidth);
+      const pill = box('.lb-in'); let hit = false;
+      for (const s of ['.crumbs', 'h1']) { const e = document.querySelector(s); if (!e || !pill) continue; const g = document.createRange(); g.selectNodeContents(e);
+        if ([...g.getClientRects()].some((c) => c.left < pill.right && c.right > pill.left && c.top < pill.bottom && c.bottom > pill.top)) hit = true; }
+      return { menu: out(box('[data-menu]')), lang: out(box('.lang')), brand: out(box('.brand .mark')), pill: !!pill, pillOut: out(pill), hit, to: document.querySelector('.lb a')?.getAttribute('hreflang') };
+    });
+    const tag = `${w}px ${locale} ${path}`;
+    if (r.menu || r.lang || r.brand) problems.push(`${tag}: header off-screen (menu=${r.menu} lang=${r.lang} brand=${r.brand})`);
+    if (!r.pill) problems.push(`${tag}: no language pill`);
+    if (r.pillOut) problems.push(`${tag}: language pill off-screen`);
+    if (r.hit) problems.push(`${tag}: language pill overlaps breadcrumb/heading`);
+    if (locale === 'fr-FR' && r.to !== 'en') problems.push(`${tag}: fr browser should be offered English, got ${r.to}`);
+    await ctx.close();
+  }
+}
+notes.push('header fit + language pill layout: 320-900 px ok');
 
 // ---- 3D viewer (visor-3d.html?s=…): no GLB before opening, walk + night + exit for villa/masia, rooms + dusk for casa
 for (const [vp, opts] of Object.entries(VPS)) {
