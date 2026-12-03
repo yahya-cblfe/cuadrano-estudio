@@ -25,7 +25,7 @@ SITE_URL = "https://estudio.cuadrano.com/"
 # Contact form endpoint: the deployed Cloudflare Worker (worker/, see FORM-STATUS.md), e.g.
 # "https://estudio-form.<account-subdomain>.workers.dev/contact". While empty, the form keeps the
 # old behaviour (opens the visitor's mail app). The FORM_ENDPOINT env var overrides it (local tests).
-FORM_ENDPOINT = ""
+FORM_ENDPOINT = "https://estudio-form.cuadrano.workers.dev/contact"
 FORM_ENDPOINT = os.environ.get("FORM_ENDPOINT", FORM_ENDPOINT).strip()
 if FORM_ENDPOINT and not re.fullmatch(r"https://[\w.-]+/contact|http://(127\.0\.0\.1|localhost):\d+/contact", FORM_ENDPOINT):
     raise SystemExit(f"FORM_ENDPOINT must look like https://<host>/contact, got {FORM_ENDPOINT!r}")
@@ -33,10 +33,10 @@ if FORM_ENDPOINT and not re.fullmatch(r"https://[\w.-]+/contact|http://(127\.0\.
 # Owner data for the legal pages (aviso legal, privacidad). Yahya fills these in; while a value still starts with
 # "[" the build prints a warning, and the page shows the bracketed placeholder.
 OWNER = {
-    "name": "[NOMBRE TITULAR]",      # full legal name of the autónomo
-    "nif": "[NIF]",
-    "address": "[DIRECCIÓN]",        # postal address for notices
-    "mail_provider": "[PROVEEDOR DE CORREO]",  # who hosts the estudio@cuadrano.com mailbox (e.g. the email service)
+    "name": "Yahya El Hmidi Yousfi",      # full legal name of the autónomo
+    "nif": "42355311Y",
+    "address": "17600 Figueres (Girona), España",        # postal address for notices
+    "mail_provider": "Cloudflare (enrutamiento de correo) y Google (Gmail)",  # who hosts the estudio@cuadrano.com mailbox (e.g. the email service)
 }
 LEGAL_UPDATED = ("3 de diciembre de 2026", "3 de desembre de 2026")
 

@@ -448,7 +448,7 @@
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Figueres, Empordà. Nos acercamos a tu negocio.</span></li>
       </ul>
     </div>
-    <form class="form" data-reveal data-mailform data-mailto>
+    <form class="form" data-reveal data-mailform data-endpoint="https://estudio-form.cuadrano.workers.dev/contact" action="https://estudio-form.cuadrano.workers.dev/contact" method="post">
       <input type="hidden" name="lang" value="es">
       <div class="hp" aria-hidden="true"><label for="f-web">No rellenes este campo</label><input id="f-web" name="web" type="text" tabindex="-1" autocomplete="off"></div>
       <div class="field"><label for="f-name">Tu nombre</label><input id="f-name" name="nombre" autocomplete="name" maxlength="100" required></div>
@@ -481,10 +481,14 @@
       <div class="field full"><label for="f-msg">Cuéntanos un poco (opcional)</label><textarea id="f-msg" name="mensaje" rows="4" maxlength="3000" placeholder="Por ejemplo: pasamos horas copiando facturas a mano, o perdemos llamadas a mediodía."></textarea></div>
       <div class="field full"><label class="consent-l"><input type="checkbox" name="privacidad" value="1" required><span>He leído y acepto la <a href="privacidad.html">política de privacidad</a>. Usaremos tus datos solo para responder a tu consulta.</span></label></div>
       <div class="form-foot full">
-        <p>Al enviar se abre tu programa de correo con el mensaje listo. Esta web no guarda nada. <a href="privacidad.html">Privacidad</a>.</p>
-        <button class="btn" type="submit">Preparar el correo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+        <p>Lo lee una persona del estudio y te contestamos en menos de 24 h. Usamos tus datos solo para responderte. <a href="privacidad.html">Privacidad</a>.</p>
+        <button class="btn" type="submit">Enviar consulta <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
       </div>
       <p class="form-status full" role="status" aria-live="polite" data-status></p>
+      <!-- shown via :target after a no-JS submission (the Worker redirects to #form-ok / #form-invalid / #form-error) -->
+      <p class="form-note full" id="form-ok">¡Recibido! Te contestamos en menos de 24 h.</p>
+      <p class="form-note full err" id="form-invalid">Revisa los datos: hacen falta tu nombre, el negocio, un teléfono o email válido y aceptar la política de privacidad.</p>
+      <p class="form-note full err" id="form-error">No hemos podido enviar el mensaje. Prueba de nuevo o escríbenos a <a href="mailto:estudio@cuadrano.com">estudio@cuadrano.com</a>.</p>
     </form>
   </div>
 </section>

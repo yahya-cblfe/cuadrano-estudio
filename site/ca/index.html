@@ -448,7 +448,7 @@
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Figueres, Empordà. Ens acostem al teu negoci.</span></li>
       </ul>
     </div>
-    <form class="form" data-reveal data-mailform data-mailto>
+    <form class="form" data-reveal data-mailform data-endpoint="https://estudio-form.cuadrano.workers.dev/contact" action="https://estudio-form.cuadrano.workers.dev/contact" method="post">
       <input type="hidden" name="lang" value="ca">
       <div class="hp" aria-hidden="true"><label for="f-web">No omplis aquest camp</label><input id="f-web" name="web" type="text" tabindex="-1" autocomplete="off"></div>
       <div class="field"><label for="f-name">El teu nom</label><input id="f-name" name="nombre" autocomplete="name" maxlength="100" required></div>
@@ -481,10 +481,14 @@
       <div class="field full"><label for="f-msg">Explica'ns una mica (opcional)</label><textarea id="f-msg" name="mensaje" rows="4" maxlength="3000" placeholder="Per exemple: passem hores copiant factures a mà, o perdem trucades al migdia."></textarea></div>
       <div class="field full"><label class="consent-l"><input type="checkbox" name="privacidad" value="1" required><span>He llegit i accepto la <a href="privacidad.html">política de privadesa</a>. Farem servir les teves dades només per respondre la teva consulta.</span></label></div>
       <div class="form-foot full">
-        <p>En enviar s'obre el teu programa de correu amb el missatge preparat. Aquest web no guarda res. <a href="privacidad.html">Privadesa</a>.</p>
-        <button class="btn" type="submit">Preparar el correu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+        <p>Ho llegeix una persona de l'estudi i et responem en menys de 24 h. Fem servir les teves dades només per respondre't. <a href="privacidad.html">Privadesa</a>.</p>
+        <button class="btn" type="submit">Enviar consulta <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
       </div>
       <p class="form-status full" role="status" aria-live="polite" data-status></p>
+      <!-- shown via :target after a no-JS submission (the Worker redirects to #form-ok / #form-invalid / #form-error) -->
+      <p class="form-note full" id="form-ok">Rebut! Et responem en menys de 24 h.</p>
+      <p class="form-note full err" id="form-invalid">Revisa les dades: calen el teu nom, el negoci, un telèfon o correu vàlid i acceptar la política de privadesa.</p>
+      <p class="form-note full err" id="form-error">No hem pogut enviar el missatge. Torna-ho a provar o escriu-nos a <a href="mailto:estudio@cuadrano.com">estudio@cuadrano.com</a>.</p>
     </form>
   </div>
 </section>
