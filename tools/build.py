@@ -30,6 +30,16 @@ FORM_ENDPOINT = os.environ.get("FORM_ENDPOINT", FORM_ENDPOINT).strip()
 if FORM_ENDPOINT and not re.fullmatch(r"https://[\w.-]+/contact|http://(127\.0\.0\.1|localhost):\d+/contact", FORM_ENDPOINT):
     raise SystemExit(f"FORM_ENDPOINT must look like https://<host>/contact, got {FORM_ENDPOINT!r}")
 
+# Owner data for the legal pages (aviso legal, privacidad). Yahya fills these in; while a value still starts with
+# "[" the build prints a warning, and the page shows the bracketed placeholder.
+OWNER = {
+    "name": "[NOMBRE TITULAR]",      # full legal name of the autónomo
+    "nif": "[NIF]",
+    "address": "[DIRECCIÓN]",        # postal address for notices
+    "mail_provider": "[PROVEEDOR DE CORREO]",  # who hosts the estudio@cuadrano.com mailbox (e.g. the email service)
+}
+LEGAL_UPDATED = ("3 de diciembre de 2026", "3 de desembre de 2026")
+
 PAGES = {
     "index.html": (
         ("Cuadrano Estudio · Soluciones de IA, software y webs 3D para negocios · Figueres",
@@ -44,18 +54,38 @@ PAGES = {
     ),
     "recepcionista-ia.html": (
         ("Asistentes y recepcionista con IA · Cuadrano Estudio", "Assistents i recepcionista amb IA · Cuadrano Estudio"),
-        ("Un chat que responde 24/7 con la información de tu negocio y pasa las citas y reservas a tu equipo. Recepcionista telefónica con voz natural: próximamente.",
-         "Un xat que respon 24/7 amb la informació del teu negoci i passa les cites i reserves al teu equip. Recepcionista telefònica amb veu natural: properament."),
+        ("Un chat que responde 24/7 con la información de tu negocio y pasa las citas y reservas a tu equipo. Recepcionista telefónica con voz natural, bajo petición.",
+         "Un xat que respon 24/7 amb la informació del teu negoci i passa les cites i reserves al teu equip. Recepcionista telefònica amb veu natural, sota petició."),
     ),
     "camara-mesas.html": (
         ("Cámara de ocupación de mesas · Cuadrano Estudio", "Càmera d'ocupació de taules · Cuadrano Estudio"),
         ("Saber qué mesas están libres de un vistazo, sin guardar imágenes ni vídeo. Pensada para restaurantes del Empordà.",
          "Saber quines taules són lliures d'un cop d'ull, sense guardar imatges ni vídeo. Pensada per a restaurants de l'Empordà."),
     ),
+    "recorridos-3d.html": (
+        ("Recorridos 3D · Cuadrano Estudio", "Recorreguts 3D · Cuadrano Estudio"),
+        ("Recorridos 3D en tiempo real para masías, hoteles, villas y espacios para eventos. Tres conceptos creados por nosotros que puedes explorar en el navegador.",
+         "Recorreguts 3D en temps real per a masies, hotels, vil·les i espais per a esdeveniments. Tres conceptes creats per nosaltres que pots explorar al navegador."),
+    ),
     "privacidad.html": (
-        ("Privacidad · Cuadrano Estudio", "Privadesa · Cuadrano Estudio"),
-        ("Esta web no usa cookies ni analítica. Cómo tratamos los datos en esta web y en nuestros servicios.",
-         "Aquest web no fa servir galetes ni analítica. Com tractem les dades en aquest web i en els nostres serveis."),
+        ("Política de privacidad · Cuadrano Estudio", "Política de privadesa · Cuadrano Estudio"),
+        ("Quién trata tus datos, para qué, con qué base legal, durante cuánto tiempo, con qué proveedores y cómo ejercer tus derechos.",
+         "Qui tracta les teves dades, per a què, amb quina base legal, durant quant de temps, amb quins proveïdors i com exercir els teus drets."),
+    ),
+    "aviso-legal.html": (
+        ("Aviso legal · Cuadrano Estudio", "Avís legal · Cuadrano Estudio"),
+        ("Datos del titular de esta web (art. 10 LSSI-CE) y condiciones de uso.",
+         "Dades del titular d'aquest web (art. 10 LSSI-CE) i condicions d'ús."),
+    ),
+    "cookies.html": (
+        ("Política de cookies · Cuadrano Estudio", "Política de galetes · Cuadrano Estudio"),
+        ("Esta web no instala cookies ni usa analítica, publicidad ni rastreadores. Te explicamos qué comprobamos.",
+         "Aquest web no instal·la galetes ni fa servir analítica, publicitat ni rastrejadors. T'expliquem què hem comprovat."),
+    ),
+    "creditos.html": (
+        ("Créditos y licencias · Cuadrano Estudio", "Crèdits i llicències · Cuadrano Estudio"),
+        ("Origen y licencia de los modelos 3D, texturas, imágenes, tipografías y software de esta web.",
+         "Origen i llicència dels models 3D, textures, imatges, tipografies i programari d'aquest web."),
     ),
     "404.html": (
         ("Página no encontrada · Cuadrano Estudio", "Pàgina no trobada · Cuadrano Estudio"),
@@ -89,6 +119,12 @@ def render(text: str, lang: str, page: str) -> str:
         "url_ca": url_ca,
         "year": str(datetime.date.today().year),
         "form_endpoint": FORM_ENDPOINT,
+        "site": SITE_URL,
+        "owner_name": OWNER["name"],
+        "owner_nif": OWNER["nif"],
+        "owner_address": OWNER["address"],
+        "mail_provider": OWNER["mail_provider"],
+        "legal_updated": LEGAL_UPDATED[i],
     }
     text = API_ON.sub(lambda m: m.group(1) if FORM_ENDPOINT else "", text)
     text = API_OFF.sub(lambda m: "" if FORM_ENDPOINT else m.group(1), text)
@@ -127,6 +163,9 @@ def main():
     )
     shutil.copy(ROOT / "LICENSES.md", OUT / "LICENSES.md")
     n = sum(1 for _ in OUT.rglob("*.html"))
+    todo = [k for k, v in OWNER.items() if v.startswith("[")]
+    if todo:
+        print(f"WARNING: legal placeholders still to fill in tools/build.py OWNER: {', '.join(todo)}")
     print(f"built {n} pages into {OUT.relative_to(ROOT)}/ · contact form: {FORM_ENDPOINT or 'mailto (no FORM_ENDPOINT)'}")
 
 

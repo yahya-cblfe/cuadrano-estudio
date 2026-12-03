@@ -74,14 +74,16 @@ if (form) {
         err: 'No hem pogut enviar el missatge. Torna-ho a provar o escriu-nos directament: ',
         rate: 'Has enviat diversos missatges seguits. Espera uns minuts o escriu-nos directament: ',
         invalid: 'Revisa les dades: ', badContact: 'Escriu un telèfon (mínim 9 xifres) o un correu vàlid.',
-        f: { nombre: 'el teu nom', negocio: 'el negoci', tipo: 'el tipus de negoci', contacto: 'el telèfon o correu', mensaje: 'el missatge (màx. 3000 caràcters)' } }
+        consentL: 'Privadesa', consentY: "He llegit i accepto la política de privadesa",
+        f: { nombre: 'el teu nom', negocio: 'el negoci', tipo: 'el tipus de negoci', contacto: 'el telèfon o correu', mensaje: 'el missatge (màx. 3000 caràcters)', consent: 'la casella de privadesa' } }
     : { s: 'Consulta desde la web', n: 'Nombre', b: 'Negocio', t: 'Tipo', c: 'Contacto', i: 'Me interesa', m: 'Mensaje',
         opened: 'Se ha abierto tu programa de correo. Si no se abre, escríbenos a estudio@cuadrano.com.',
         sending: 'Enviando…', ok: '¡Recibido! Te contestamos en menos de 24 h.',
         err: 'No hemos podido enviar el mensaje. Prueba de nuevo o escríbenos directamente: ',
         rate: 'Has enviado varios mensajes seguidos. Espera unos minutos o escríbenos directamente: ',
         invalid: 'Revisa los datos: ', badContact: 'Escribe un teléfono (mínimo 9 cifras) o un email válido.',
-        f: { nombre: 'tu nombre', negocio: 'el negocio', tipo: 'el tipo de negocio', contacto: 'el teléfono o email', mensaje: 'el mensaje (máx. 3000 caracteres)' } };
+        consentL: 'Privacidad', consentY: 'He leído y acepto la política de privacidad',
+        f: { nombre: 'tu nombre', negocio: 'el negocio', tipo: 'el tipo de negocio', contacto: 'el teléfono o email', mensaje: 'el mensaje (máx. 3000 caracteres)', consent: 'la casilla de privacidad' } };
   // same rule as the Worker: an email, or a phone number with 9–15 digits
   const okContact = (v) => {
     if (/^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(v)) return true;
@@ -93,6 +95,7 @@ if (form) {
     const body = [
       `${L.n}: ${d.get('nombre')}`, `${L.b}: ${d.get('negocio')}`, `${L.t}: ${d.get('tipo')}`, `${L.c}: ${d.get('contacto')}`,
       `${L.i}: ${d.getAll('interes').join(', ') || '-'}`, '', `${L.m}:`, d.get('mensaje') || '-',
+      '', `${L.consentL}: ${L.consentY}.`,
     ].join('\n');
     return `mailto:${MAIL}?subject=${encodeURIComponent(`${L.s} · ${d.get('negocio')}`)}&body=${encodeURIComponent(body)}`;
   };
@@ -119,6 +122,7 @@ if (form) {
     const payload = {};
     for (const k of ['nombre', 'negocio', 'tipo', 'contacto', 'mensaje', 'lang', 'web']) payload[k] = (d.get(k) || '').toString();
     payload.interes = d.getAll('interes');
+    payload.consent = d.get('privacidad') === '1';
     try {
       const r = await fetch(ep, {
         method: 'POST', mode: 'cors', credentials: 'omit',
@@ -140,6 +144,46 @@ if (form) {
   });
 }
 
+// ---- 3D walkthroughs (recorridos-3d.html): three.js + model load only when the visitor presses "Entrar"
+const walks = $$('[data-walk]');
+if (walks.length) {
+  const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+  const lowMem = (navigator.deviceMemory ?? 8) <= 2;
+  const coarse = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  const W = ca
+    ? { load: 'Carregant el recorregut…', pct: 'Carregant el model', fail: "No s'ha pogut carregar el 3D en aquest dispositiu. Al costat tens imatges del recorregut.", no3d: 'Aquest dispositiu no pot mostrar el 3D. Al costat tens imatges del recorregut.' }
+    : { load: 'Cargando el recorrido…', pct: 'Cargando el modelo', fail: 'No se ha podido cargar el 3D en este dispositivo. Al lado tienes imágenes del recorrido.', no3d: 'Este dispositivo no puede mostrar el 3D. Al lado tienes imágenes del recorrido.' };
+  let active = null; // { stage, api }
+  const close = () => {
+    if (!active) return;
+    const { stage, api } = active; active = null;
+    if (document.fullscreenElement === stage) document.exitFullscreen?.();
+    api?.dispose(); stage.classList.remove('live', 'loading');
+    stage.querySelector('[data-walk-go]')?.focus({ preventScroll: true });
+  };
+  for (const card of walks) {
+    const stage = card.querySelector('.walk-stage'), go = card.querySelector('[data-walk-go]'), msg = card.querySelector('[data-walk-load]');
+    const fail = (t) => { msg.hidden = false; msg.dataset.err = ''; msg.textContent = t; stage.classList.remove('loading'); go.hidden = true; };
+    if (!gl || lowMem) { fail(W.no3d); continue; }
+    stage.addEventListener('walk:exit', close);
+    go.addEventListener('click', async () => {
+      close();
+      const me = { stage, api: null }; active = me;
+      stage.classList.add('loading'); msg.hidden = false; delete msg.dataset.err; msg.textContent = W.load;
+      try {
+        const m = await import('./walk3d.js');
+        const api = await m.mountWalk(stage, { id: card.dataset.walk, lang: ca ? 'ca' : 'es', mobile: coarse,
+          onProgress: (f) => { msg.textContent = `${W.pct} · ${Math.round(f * 100)} %`; } });
+        if (active !== me) { api.dispose(); return; }
+        me.api = api; msg.hidden = true; stage.classList.remove('loading'); stage.classList.add('live');
+        stage.querySelector('.walk-canvas')?.focus({ preventScroll: true });
+      } catch (e) {
+        console.warn('[walk3d]', e); if (active === me) active = null; fail(W.fail);
+      }
+    });
+  }
+}
+
 // ---- hero 3D: loaded late so it never delays first paint (see ARCHITECTURE.md §2)
 const stage = $('[data-hero3d]');
 if (stage) {
@@ -151,10 +195,11 @@ if (stage) {
   const ok = force || (!reduced && !saveData && !lowMem);
   const start = () => import('./hero3d.js').then((m) => m.mountHero(stage, { mobile: coarse, poster: q.has('poster') })).catch((e) => console.warn('[hero3d]', e));
   if (ok) {
-    if (coarse && !force) {
-      // phones: wait for the first interaction, so a passive visit never pays for WebGL
-      const evs = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
-      const go = () => { evs.forEach((ev) => removeEventListener(ev, go)); start(); };
+    if (!force) {
+      // wait for the first interaction (on desktop the first mouse move), so a passive visit never pays for
+      // WebGL; until then the poster shows a still of the same scene
+      const evs = coarse ? ['pointerdown', 'touchstart', 'scroll', 'keydown'] : ['pointermove', 'pointerdown', 'wheel', 'scroll', 'keydown'];
+      const go = () => { evs.forEach((ev) => removeEventListener(ev, go)); (window.requestIdleCallback || setTimeout)(start); };
       evs.forEach((ev) => addEventListener(ev, go, { once: true, passive: true }));
     } else {
       const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));

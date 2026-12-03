@@ -13,6 +13,7 @@ const fill = async (p, contact = 'prueba@example.com') => {
   await p.fill('#f-contact', contact);
   await p.check('input[name=interes] >> nth=0');
   await p.fill('#f-msg', 'TEST local, no se envía');
+  await p.check('input[name=privacidad]');
 };
 const status = (p) => p.$eval('[data-status]', (e) => ({ t: e.textContent, s: e.dataset.state, a: e.querySelector('a')?.getAttribute('href') || '' }));
 

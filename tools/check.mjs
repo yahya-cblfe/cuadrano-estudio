@@ -1,0 +1,124 @@
+// Full-site QA (local server, SwiftShader): every ES/CA page on desktop + mobile.
+// Checks: console/page errors, failed requests, third-party requests, horizontal overflow, cookies + storage,
+// every internal link and #anchor, the contact form (consent required, mailto fallback), and the 3D walkthroughs
+// (load on click, move, day/night, exit). Usage: node tools/check.mjs   (needs ./serve-local.sh)
+import { launch, BASE, sleep } from './pw.mjs';
+const PAGES = ['', 'webs-3d.html', 'recorridos-3d.html', 'recepcionista-ia.html', 'camara-mesas.html', 'privacidad.html', 'aviso-legal.html', 'cookies.html', 'creditos.html', '404.html'];
+const URLS = PAGES.flatMap((p) => [`/${p}`, `/ca/${p}`]);
+const VPS = { desktop: { viewport: { width: 1440, height: 900 } }, mobile: { viewport: { width: 360, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
+const origin = new URL(BASE).origin;
+const problems = [], notes = [];
+const links = new Map(); // url -> from
+const anchorsByPage = new Map();
+const b = await launch();
+for (const [vp, opts] of Object.entries(VPS)) {
+  const ctx = await b.newContext(opts);
+  for (const path of URLS) {
+    const p = await ctx.newPage();
+    const tag = `${vp} ${path}`;
+    p.on('pageerror', (e) => problems.push(`${tag}: pageerror ${e.message}`));
+    p.on('console', (m) => { if (m.type() === 'error') problems.push(`${tag}: console ${m.text()}`); });
+    p.on('requestfailed', (r) => problems.push(`${tag}: requestfailed ${r.url()} ${r.failure()?.errorText}`));
+    p.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('/404.html')) problems.push(`${tag}: HTTP ${r.status()} ${r.url()}`); });
+    p.on('request', (r) => { const u = new URL(r.url()); if (!['data:', 'blob:'].includes(u.protocol) && u.origin !== origin) problems.push(`${tag}: third-party request ${r.url()}`); });
+    await p.goto(BASE + path, { waitUntil: 'load' });
+    await sleep(400);
+    // scroll through so lazy images/videos load
+    await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += innerHeight * .8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
+    await sleep(300);
+    const info = await p.evaluate(() => ({
+      over: document.documentElement.scrollWidth - innerWidth,
+      ids: [...document.querySelectorAll('[id]')].map((e) => e.id),
+      hrefs: [...document.querySelectorAll('a[href]')].map((a) => a.href),
+      ls: localStorage.length, ss: sessionStorage.length, cookie: document.cookie,
+      title: document.title, h1: document.querySelectorAll('h1').length,
+      text: document.body.innerText,
+      imgsNoAlt: [...document.querySelectorAll('img:not([alt])')].length,
+      brokenImgs: [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && i.getAttribute('loading') !== 'lazy').map((i) => i.src),
+    }));
+    if (info.over > 1) problems.push(`${tag}: horizontal overflow ${info.over}px`);
+    if (info.ls || info.ss || info.cookie) problems.push(`${tag}: storage used ls=${info.ls} ss=${info.ss} cookie=${info.cookie}`);
+    if (info.h1 !== 1) problems.push(`${tag}: ${info.h1} h1 elements`);
+    if (info.imgsNoAlt) problems.push(`${tag}: ${info.imgsNoAlt} img without alt`);
+    if (info.brokenImgs.length) problems.push(`${tag}: broken images ${info.brokenImgs.join(', ')}`);
+    if (/lorem ipsum|coming soon|pr[oó]ximamente|properament/i.test(info.text) || /\bTODO\b|FIXME|\[NOMBRE|\[NIF|\[DIRECCI/.test(info.text) && !/aviso-legal|privacidad/.test(path)) problems.push(`${tag}: placeholder text found`);
+    anchorsByPage.set(new URL(BASE + path).href, new Set(info.ids));
+    for (const h of info.hrefs) if (!links.has(h)) links.set(h, tag);
+    await p.close();
+  }
+  const ck = await ctx.cookies();
+  if (ck.length) problems.push(`${vp}: cookies set: ${ck.map((c) => c.name).join(', ')}`);
+  await ctx.close();
+}
+
+// ---- links + anchors
+const ext = new Set();
+for (const [h, from] of links) {
+  const u = new URL(h);
+  if (u.protocol === 'mailto:') { if (!/^mailto:estudio@cuadrano\.com/.test(h)) problems.push(`${from}: odd mailto ${h}`); continue; }
+  if (u.origin !== origin) { ext.add(u.href.split('#')[0]); continue; }
+  const page = u.origin + u.pathname;
+  const r = await fetch(page);
+  if (!r.ok) { problems.push(`${from}: broken link ${h} (${r.status})`); continue; }
+  if (u.hash && u.hash.length > 1) {
+    const key = [...anchorsByPage.keys()].find((k) => k === page || k === page.replace(/index\.html$/, ''));
+    const ids = key ? anchorsByPage.get(key) : new Set((await r.text()).match(/id="([^"]+)"/g)?.map((m) => m.slice(4, -1)) || []);
+    if (!ids.has(decodeURIComponent(u.hash.slice(1)))) problems.push(`${from}: missing anchor ${h}`);
+  }
+}
+notes.push(`internal links checked: ${[...links.keys()].filter((h) => h.startsWith(origin)).length}; external: ${[...ext].join(' ')}`);
+
+// ---- contact form (mailto mode): consent is required; the mail app is opened with the message
+{
+  const ctx = await b.newContext(VPS.desktop); const p = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(p); await cdp.send('Page.enable');
+  let nav = null; cdp.on('Page.frameRequestedNavigation', (e) => { nav = e.url; });
+  for (const lang of ['', 'ca/']) {
+    nav = null;
+    await p.goto(`${BASE}/${lang}#contacto`, { waitUntil: 'load' });
+    await p.fill('#f-name', 'Prueba QA'); await p.fill('#f-biz', 'Negocio QA'); await p.fill('#f-contact', 'qa@example.com');
+    await p.check('input[name=interes] >> nth=0'); await p.fill('#f-msg', 'Mensaje de prueba');
+    await p.click('.form button[type=submit]'); await sleep(300);
+    const blocked = await p.evaluate(() => !document.querySelector('input[name=privacidad]').checkValidity());
+    if (!blocked || nav) problems.push(`form ${lang || 'es'}: submitted without consent`);
+    await p.check('input[name=privacidad]'); await p.click('.form button[type=submit]'); await sleep(500);
+    const st = await p.textContent('[data-status]');
+    if (!nav || !nav.startsWith('mailto:estudio@cuadrano.com?subject=')) problems.push(`form ${lang || 'es'}: no mailto navigation (${nav})`);
+    else notes.push(`form ${lang || 'es'}: mailto ok · "${decodeURIComponent(nav).split('&body=')[1].split('\n').slice(-1)[0]}" · status "${st}"`);
+  }
+  await ctx.close();
+}
+
+// ---- 3D walkthroughs: load on click, walk, night, exit (desktop + mobile)
+for (const [vp, opts] of Object.entries(VPS)) {
+  const ctx = await b.newContext(opts); const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  const glbs = []; p.on('request', (r) => { if (r.url().endsWith('.glb')) glbs.push(r.url()); });
+  await p.goto(`${BASE}/recorridos-3d.html`, { waitUntil: 'load' }); await sleep(800);
+  if (glbs.length) problems.push(`${vp} walk: GLB requested before any click`);
+  for (const id of ['masia', 'habitacion', 'villa']) {
+    const card = `[data-walk="${id}"]`;
+    await p.click(`${card} [data-walk-go]`);
+    await p.waitForSelector(`${card} .walk-stage.live`, { timeout: 120000 }).catch(() => problems.push(`${vp} walk ${id}: never became live`));
+    const before = await p.evaluate((c) => { const w = document.querySelector(`${c} .walk-stage`).__walk; return [w.pos.x, w.pos.z]; }, card);
+    if (vp === 'desktop') { await p.focus(`${card} .walk-canvas`); await p.keyboard.down('KeyW'); await sleep(2500); await p.keyboard.up('KeyW'); }
+    else { const f = await p.$(`${card} .walk-fwd`); const bb = await f.boundingBox(); await p.mouse.move(bb.x + 20, bb.y + 20); await p.mouse.down(); await sleep(2500); await p.mouse.up(); }
+    await sleep(200);
+    const after = await p.evaluate((c) => { const w = document.querySelector(`${c} .walk-stage`).__walk; return [w.pos.x, w.pos.z, w.ok(w.pos.x, w.pos.z)]; }, card);
+    const moved = Math.hypot(after[0] - before[0], after[1] - before[1]);
+    if (moved < 0.25) problems.push(`${vp} walk ${id}: did not move (${moved.toFixed(2)} m)`);
+    if (!after[2]) problems.push(`${vp} walk ${id}: ended outside walkable area`);
+    await p.click(`${card} .walk-dn`); await sleep(200);
+    await p.click(`${card} .walk-chip >> nth=1`); await sleep(1600);
+    await p.screenshot({ path: `/tmp/qa-walk-${vp}-${id}.png` });
+    await p.click(`${card} [aria-label="Salir del recorrido"]`); await sleep(300);
+    if (await p.$(`${card} .walk-canvas`)) problems.push(`${vp} walk ${id}: exit did not remove the viewer`);
+    notes.push(`${vp} walk ${id}: live, moved ${moved.toFixed(2)} m, night + viewpoint + exit ok`);
+  }
+  for (const e of errs) problems.push(`${vp} walk: ${e}`);
+  await ctx.close();
+}
+await b.close();
+console.log(notes.join('\n'));
+console.log(problems.length ? `\n${problems.length} PROBLEMS:\n` + [...new Set(problems)].join('\n') : '\nALL CHECKS PASSED');
+process.exit(problems.length ? 1 : 0);

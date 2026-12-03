@@ -85,6 +85,9 @@ export default {
     const isPhone = PHONE_RE.test(f.contacto) && digits >= 9 && digits <= 15;
     if (!isEmail && !isPhone) bad.push('contacto');
     if (str(data.mensaje).length > LIMITS.mensaje) bad.push('mensaje');
+    // RGPD: the privacy-policy checkbox must be ticked (JSON: consent=true; form post: privacidad=1)
+    const consent = data.consent === true || data.consent === 'true' || data.privacidad === '1' || data.privacidad === 'on';
+    if (!consent) bad.push('consent');
     if (bad.length) return reply(400, { ok: false, error: 'validation', fields: bad, lang });
 
     // ---- rate limit per IP (Cloudflare rate-limiting binding + per-isolate fallback)
@@ -113,7 +116,8 @@ export default {
       `${L.c}: ${f.contacto}`,
       `${L.i}: ${f.interes.join(', ') || '-'}`,
       '', `${L.m}:`, f.mensaje || '-',
-      '', isEmail ? '(Responder a este correo contesta directamente al visitante.)' : '(El visitante dejó un teléfono, no un email.)',
+      '', `Consentimiento (política de privacidad): sí · ${new Date().toISOString()}`,
+      isEmail ? '(Responder a este correo contesta directamente al visitante.)' : '(El visitante dejó un teléfono, no un email.)',
     ].join('\n');
     const subject = `Web · ${f.negocio}${f.tipo ? ` (${f.tipo})` : ''} · ${f.nombre}`.slice(0, 180);
     const payload = {

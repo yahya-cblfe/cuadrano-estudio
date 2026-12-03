@@ -65,7 +65,7 @@ The backend is built and tested locally, but it is **not deployed**. Wrangler is
    ```bash
    curl -s -X POST https://estudio-form.<your-subdomain>.workers.dev/contact \
      -H 'Origin: https://estudio.cuadrano.com' -H 'Content-Type: application/json' \
-     -d '{"nombre":"TEST Yahya","negocio":"TEST","contacto":"estudio@cuadrano.com","mensaje":"Prueba del formulario","lang":"es"}'
+     -d '{"nombre":"TEST Yahya","negocio":"TEST","contacto":"estudio@cuadrano.com","mensaje":"Prueba del formulario","lang":"es","consent":true}'
    ```
    If it says `send_failed`, run `npx wrangler tail` while repeating the test; the Resend error, usually an unverified domain, is logged there.
 3. Point the site at the Worker, rebuild and publish (from the repo root):
@@ -77,6 +77,12 @@ The backend is built and tested locally, but it is **not deployed**. Wrangler is
 4. After the Pages deploy (`gh run list --workflow pages.yml -L 1`), send the form once from https://estudio.cuadrano.com/#contacto and check the email. Its "Responder" button should reply to the visitor.
 
 To run the local tests again: `cd worker && npx wrangler dev --port 8787`, then `bash test/smoke.sh`. The steps for the browser test are at the top of `worker/test/form-e2e.mjs`.
+
+## Update 2026-12-03 (finish pass): privacy consent
+
+- The form now has a required checkbox, "He leído y acepto la política de privacidad", with a link to the policy. The Worker rejects submissions without it: JSON needs `"consent":true`, and the no-JS form post sends `privacidad=1`. It returns a `400 validation` error with `fields:["consent"]`. The email records "Consentimiento (política de privacidad): sí · <timestamp>".
+- In mailto mode, the email body ends with the same acceptance line.
+- The tests are updated: `worker/test/smoke.sh` passes 18/18 (including a new "no consent → invalid" case), and `worker/test/form-e2e.mjs` passes 19/19.
 
 ## Notes
 

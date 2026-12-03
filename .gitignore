@@ -33,3 +33,6 @@ media-src/
 .wrangler/
 .dev.vars
 .dev.vars.*
+
+# local copy of the profile picture for email/Gravatar (source: site/assets/brand/logo-1024.png)
+LOGO-pfp.png

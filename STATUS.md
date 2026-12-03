@@ -76,3 +76,7 @@ Goal: present Cuadrano Estudio as AI solutions for businesses in general, not "o
 - **Deployed (2026-12-03):** Pages run 47061737424 succeeded. https://estudio.cuadrano.com/ and `/ca/` serve the new copy (checked over http and https; `https_enforced` left false).
 
 Status: repositioned
+
+## Finish pass (2026-12-03)
+
+The legal pages (aviso legal, privacidad, cookies, créditos), the Recorridos 3D page with 3 walkable concept scenes, the new 3D logo, the favicon set, the manifest and an absolute OG image were added. The details are in `FINISH-PLAN.md` (architecture, 3D source audit, legal placeholders) and `FINISH-STATUS.md` (checks, deploy, what is left for Yahya).
