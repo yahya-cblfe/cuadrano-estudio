@@ -9,8 +9,8 @@ import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const BASE = new URL('.', import.meta.url).href;
 const T = {
-  es: { help: 'Arrastra para mirar · toca el suelo para caminar', helpK: 'Arrastra para mirar · WASD o flechas para caminar · clic en el suelo para ir', fwd: 'Avanzar', back: 'Retroceder', left: 'Girar a la izquierda', right: 'Girar a la derecha', day: 'Día', night: 'Noche', full: 'Pantalla completa', exit: 'Salir del recorrido', views: 'Puntos de vista', loading: 'Cargando el modelo…' },
-  ca: { help: 'Arrossega per mirar · toca el terra per caminar', helpK: 'Arrossega per mirar · WASD o fletxes per caminar · clic al terra per anar-hi', fwd: 'Avançar', back: 'Retrocedir', left: 'Girar a l\'esquerra', right: 'Girar a la dreta', day: 'Dia', night: 'Nit', full: 'Pantalla completa', exit: 'Sortir del recorregut', views: 'Punts de vista', loading: 'Carregant el model…' },
+  es: { help: 'Arrastra para mirar · camina con el joystick o tocando el suelo', helpK: 'Arrastra para mirar · WASD o flechas para caminar · clic en el suelo para ir', fwd: 'Avanzar', back: 'Retroceder', left: 'Girar a la izquierda', right: 'Girar a la derecha', day: 'Día', night: 'Noche', full: 'Pantalla completa', exit: 'Salir del recorrido', views: 'Puntos de vista', map: 'Plano: toca para ir a ese punto', loading: 'Cargando el modelo…' },
+  ca: { help: 'Arrossega per mirar · camina amb el joystick o tocant el terra', helpK: 'Arrossega per mirar · WASD o fletxes per caminar · clic al terra per anar-hi', fwd: 'Avançar', back: 'Retrocedir', left: 'Girar a l\'esquerra', right: 'Girar a la dreta', day: 'Dia', night: 'Nit', full: 'Pantalla completa', exit: 'Sortir del recorregut', views: 'Punts de vista', map: 'Plànol: toca per anar a aquest punt', loading: 'Carregant el model…' },
 };
 
 function skyDome(top, bottom) {
@@ -96,6 +96,12 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
   const view = (v) => { pos.set(v.p[0], eyeY, v.p[2]); lookAt(v.p, v.look); };
   const views = Object.fromEntries(meta.views.map((v) => [v.id, v]));
   view(views[meta.start]);
+  // bounds of the walkable area -> minimap transform
+  const bx0 = Math.min(...rects.map((r) => r[0])) - 1, bz0 = Math.min(...rects.map((r) => r[1])) - 1;
+  const bx1 = Math.max(...rects.map((r) => r[2])) + 1, bz1 = Math.max(...rects.map((r) => r[3])) + 1;
+  const mmS = Math.min(1 / (bx1 - bx0), 1 / (bz1 - bz0)), mmOx = (1 - (bx1 - bx0) * mmS) / 2, mmOz = (1 - (bz1 - bz0) * mmS) / 2;
+  const toMM = (x, z, W) => [(mmOx + (x - bx0) * mmS) * W, (mmOz + (z - bz0) * mmS) * W];
+  const fromMM = (u, v) => [bx0 + (u - mmOx) / mmS, bz0 + (v - mmOz) / mmS];
 
   // ---- UI
   const ui = document.createElement('div'); ui.className = 'walk-ui';
@@ -115,12 +121,21 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
   const arrow = (dir, label, path) => { const b = btn(`walk-ico walk-${dir}`, label, `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="${path}"/></svg>`); b.dataset.dir = dir; return b; };
   pad.append(arrow('fwd', L.fwd, 'M12 19V5M6 11l6-6 6 6'), arrow('left', L.left, 'M15 18l-6-6 6-6'), arrow('back', L.back, 'M12 5v14M6 13l6 6 6-6'), arrow('right', L.right, 'M9 18l6-6-6-6'));
   const help = document.createElement('p'); help.className = 'walk-help'; help.textContent = mobile ? L.help : L.helpK;
-  ui.append(chips, tools, pad, help);
+  // minimap (top view of the walkable area, you-are-here + heading; click/tap to walk there)
+  const MM = mobile ? 104 : 150, mm = document.createElement('canvas'); mm.className = 'walk-map'; mm.width = mm.height = MM * 2;
+  mm.style.width = mm.style.height = `${MM}px`; mm.setAttribute('aria-label', L.map); mm.setAttribute('role', 'img');
+  // touch joystick (left thumb moves; drag anywhere else to look)
+  const joy = document.createElement('div'); joy.className = 'walk-joy'; joy.setAttribute('aria-hidden', 'true'); joy.innerHTML = '<i></i>';
+  const touch = matchMedia('(pointer: coarse)').matches;
+  if (touch) host.classList.add('has-joy');
+  ui.append(chips, tools, pad, help, mm);
+  if (touch) ui.append(joy);
   host.append(canvas, ui);
 
   // ---- state + loop (on demand)
   let raf = 0, alive = true, night = false, fly = null, target = null, last = 0;
   const held = new Set();
+  const jv = { x: 0, y: 0 };
   const invalidate = () => { if (!raf && alive) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   function setNight(n) {
     night = n; dn.setAttribute('aria-pressed', String(n)); host.classList.toggle('is-night', n);
@@ -155,6 +170,25 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
     if (ok(pos.x, nz)) { pos.z = nz; return true; }
     return false;
   }
+  const mmBase = document.createElement('canvas'); mmBase.width = mmBase.height = MM * 2;
+  {
+    const g = mmBase.getContext('2d'), W = MM * 2;
+    g.fillStyle = 'rgba(11,12,14,.72)'; g.beginPath(); g.roundRect(0, 0, W, W, 22); g.fill();
+    g.fillStyle = 'rgba(239,230,216,.22)';
+    for (const r of rects) { const [a, b] = toMM(r[0], r[1], W), [c2, d2] = toMM(r[2], r[3], W); g.fillRect(a, b, c2 - a, d2 - b); }
+    g.fillStyle = 'rgba(11,12,14,.85)';
+    for (const r of meta.block.rects) { const [a, b] = toMM(Math.min(r[0], r[2]), Math.min(r[1], r[3]), W), [c2, d2] = toMM(Math.max(r[0], r[2]), Math.max(r[1], r[3]), W); g.fillRect(a, b, c2 - a, d2 - b); }
+    for (const [x, z, r] of meta.block.circles) { const [a, b] = toMM(x, z, W); g.beginPath(); g.arc(a, b, Math.max(2, r * mmS * W), 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(232,146,90,.9)';
+    for (const v of meta.views) { const [a, b] = toMM(v.p[0], v.p[2], W); g.beginPath(); g.arc(a, b, 4, 0, 7); g.fill(); }
+  }
+  const mg = mm.getContext('2d');
+  function drawMap() {
+    const W = MM * 2; mg.clearRect(0, 0, W, W); mg.drawImage(mmBase, 0, 0);
+    const [a, b] = toMM(pos.x, pos.z, W), h = -yaw - Math.PI / 2;
+    mg.fillStyle = 'rgba(255,217,168,.28)'; mg.beginPath(); mg.moveTo(a, b); mg.arc(a, b, 34, h - 0.55, h + 0.55); mg.closePath(); mg.fill();
+    mg.fillStyle = '#e8925a'; mg.strokeStyle = '#fff'; mg.lineWidth = 3; mg.beginPath(); mg.arc(a, b, 8, 0, 7); mg.fill(); mg.stroke();
+  }
   function frame(now) {
     raf = 0; if (!alive) return;
     const dt = Math.min(0.12, (now - last) / 1000); last = now;
@@ -171,9 +205,10 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
       if (held.has('back')) { mx -= fwdV.x; mz -= fwdV.z; }
       if (held.has('sl')) { mx -= sideV.x; mz -= sideV.z; }
       if (held.has('sr')) { mx += sideV.x; mz += sideV.z; }
+      if (jv.x || jv.y) { mx += fwdV.x * -jv.y + sideV.x * jv.x; mz += fwdV.z * -jv.y + sideV.z * jv.x; }
       if (held.has('left')) { yaw += 1.6 * dt; moving = true; }
       if (held.has('right')) { yaw -= 1.6 * dt; moving = true; }
-      if (mx || mz) { const n = Math.hypot(mx, mz); step(mx / n * sp * dt, mz / n * sp * dt); moving = true; target = null; }
+      if (mx || mz) { const n = Math.hypot(mx, mz), k = Math.min(1, n); step(mx / n * k * sp * dt, mz / n * k * sp * dt); moving = true; target = null; }
       if (target) {
         const vx = target.x - pos.x, vz = target.z - pos.z, dist = Math.hypot(vx, vz);
         if (dist < 0.08 || !step(vx / dist * Math.min(dist, meta.speed * dt), vz / dist * Math.min(dist, meta.speed * dt))) target = null;
@@ -185,8 +220,8 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
     }
     camera.position.set(pos.x, eyeY + (moving && !fly ? Math.sin(now / 160) * 0.012 : 0), pos.z);
     camera.rotation.set(pitch, yaw, 0);
-    renderer.render(scene, camera);
-    if (moving || fly || target || held.size) invalidate();
+    renderer.render(scene, camera); drawMap();
+    if (moving || fly || target || held.size || jv.x || jv.y) invalidate();
   }
 
   // ---- input
@@ -220,6 +255,21 @@ export async function mountWalk(host, { id, lang = 'es', mobile = false, onProgr
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
     b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') on(e); }); b.addEventListener('keyup', off);
   }
+  mm.addEventListener('pointerdown', (e) => {
+    const r = mm.getBoundingClientRect(), [x, z] = fromMM((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    if (ok(x, z)) { target = new THREE.Vector3(x, floorY, z); fly = null; invalidate(); }
+  });
+  let jp = null;
+  const knob = joy.firstChild, JR = 46;
+  joy.addEventListener('pointerdown', (e) => { e.preventDefault(); joy.setPointerCapture(e.pointerId); const r = joy.getBoundingClientRect(); jp = { cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; jmove(e); });
+  const jmove = (e) => {
+    if (!jp) return;
+    let dx = e.clientX - jp.cx, dy = e.clientY - jp.cy; const d = Math.hypot(dx, dy); if (d > JR) { dx *= JR / d; dy *= JR / d; }
+    knob.style.transform = `translate(${dx}px,${dy}px)`; jv.x = dx / JR; jv.y = dy / JR; target = null; fly = null; invalidate();
+  };
+  joy.addEventListener('pointermove', jmove);
+  const jend = () => { jp = null; jv.x = jv.y = 0; knob.style.transform = ''; };
+  joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend);
   dn.addEventListener('click', () => setNight(!night));
   fs.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen?.(); else host.requestFullscreen?.().catch(() => {}); });
   const ro = new ResizeObserver(() => {

@@ -123,7 +123,11 @@ for (const [vp, opts] of Object.entries(VPS)) {
     } else {
       const before = await p.evaluate(() => { const w = document.querySelector('.walk-stage').__walk; return [w.pos.x, w.pos.z]; });
       if (vp === 'desktop') { await p.focus('.walk-canvas'); await p.keyboard.down('KeyW'); await sleep(2500); await p.keyboard.up('KeyW'); }
-      else { const f = await p.$('.walk-fwd'); const bb = await f.boundingBox(); await p.mouse.move(bb.x + 20, bb.y + 20); await p.mouse.down(); await sleep(2500); await p.mouse.up(); }
+      else { // touch: push the joystick up (falls back to the arrow pad if there is no joystick)
+        const j = await p.$('.walk-joy');
+        if (j) { const bb = await j.boundingBox(); const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2; await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx, cy - 40, { steps: 4 }); await sleep(2500); await p.mouse.up(); }
+        else { const f = await p.$('.walk-fwd'); const bb = await f.boundingBox(); await p.mouse.move(bb.x + 20, bb.y + 20); await p.mouse.down(); await sleep(2500); await p.mouse.up(); }
+      }
       await sleep(200);
       const after = await p.evaluate(() => { const w = document.querySelector('.walk-stage').__walk; return [w.pos.x, w.pos.z, w.ok(w.pos.x, w.pos.z)]; });
       const moved = Math.hypot(after[0] - before[0], after[1] - before[1]);
