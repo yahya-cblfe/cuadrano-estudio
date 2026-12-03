@@ -1,0 +1,10 @@
+import { launch, sleep } from '/home/yss/Documents/ai-jobs/cuadrano-estudio/tools/pw.mjs';
+const [,, path, out, w = '1280', h = '800', y = '0'] = process.argv;
+const b = await launch();
+const p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
+await p.goto('http://127.0.0.1:8830' + path, { waitUntil: 'load' });
+await p.evaluate(() => document.querySelectorAll('[data-reveal]').forEach((e) => e.classList.add('in')));
+if (y.startsWith('#')) await p.evaluate((s) => { const e = document.querySelector(s); scrollTo(0, e.getBoundingClientRect().top + scrollY - 80); }, y); else await p.evaluate((y) => scrollTo(0, +y), y);
+await sleep(1800);
+await p.screenshot({ path: out });
+await b.close();

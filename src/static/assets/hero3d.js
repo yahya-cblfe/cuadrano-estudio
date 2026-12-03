@@ -55,7 +55,7 @@ export async function mountHero(stage, { mobile = false, poster = false } = {}) 
   camera.position.set(0, 0.35, mobile ? 9.4 : 8.6);
 
   const key = new THREE.DirectionalLight(0xffe2bd, 2.4); key.position.set(4, 5, 6);
-  const rim = new THREE.DirectionalLight(0x7cc6c0, 2.2); rim.position.set(-6, 2, -4);
+  const rim = new THREE.DirectionalLight(0xefe6d8, 1.6); rim.position.set(-6, 2, -4);
   const fill = new THREE.PointLight(0xf0b46b, 18, 12, 1.6); fill.position.set(0, 0, 0);
   scene.add(key, rim, new THREE.HemisphereLight(0x2a2f38, 0x0b0c0e, 0.6));
 
@@ -82,7 +82,7 @@ export async function mountHero(stage, { mobile = false, poster = false } = {}) 
   const orbit = new THREE.Group(); orbit.rotation.copy(tilt); world.add(orbit);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.006, 6, 220), new THREE.MeshBasicMaterial({ color: 0xf2eee7, transparent: true, opacity: 0.16 }));
   ring.rotation.x = Math.PI / 2; orbit.add(ring);
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(R * 1.32, 0.004, 6, 220), new THREE.MeshBasicMaterial({ color: 0x7cc6c0, transparent: true, opacity: 0.12 }));
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(R * 1.32, 0.004, 6, 220), new THREE.MeshBasicMaterial({ color: 0xe8925a, transparent: true, opacity: 0.12 }));
   ring2.rotation.set(Math.PI / 2 + 0.5, 0.3, 0); world.add(ring2);
 
   const loader = new GLTFLoader();
@@ -102,7 +102,7 @@ export async function mountHero(stage, { mobile = false, poster = false } = {}) 
   const gc = document.createElement('canvas'); gc.width = gc.height = 256;
   const gx = gc.getContext('2d');
   const grad = gx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0, 'rgba(240,180,107,0.55)'); grad.addColorStop(0.35, 'rgba(228,143,74,0.22)'); grad.addColorStop(0.7, 'rgba(124,198,192,0.06)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+  grad.addColorStop(0, 'rgba(240,180,107,0.55)'); grad.addColorStop(0.35, 'rgba(228,143,74,0.22)'); grad.addColorStop(0.7, 'rgba(239,230,216,0.05)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
   gx.fillStyle = grad; gx.fillRect(0, 0, 256, 256);
   const glowTex = new THREE.CanvasTexture(gc); glowTex.colorSpace = THREE.SRGBColorSpace;
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false }));

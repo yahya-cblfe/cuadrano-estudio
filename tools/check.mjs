@@ -3,7 +3,7 @@
 // every internal link and #anchor, the contact form (consent required, mailto fallback), and the 3D walkthroughs
 // (load on click, move, day/night, exit). Usage: node tools/check.mjs   (needs ./serve-local.sh)
 import { launch, BASE, sleep } from './pw.mjs';
-const PAGES = ['', 'webs-3d.html', 'recorridos-3d.html', 'recepcionista-ia.html', 'camara-mesas.html', 'privacidad.html', 'aviso-legal.html', 'cookies.html', 'creditos.html', '404.html'];
+const PAGES = ['', 'soluciones-ia.html', 'webs-3d.html', 'recorridos-3d.html', 'recepcionista-ia.html', 'camara-mesas.html', 'privacidad.html', 'aviso-legal.html', 'cookies.html', 'creditos.html', '404.html'];
 const URLS = PAGES.flatMap((p) => [`/${p}`, `/ca/${p}`]);
 const VPS = { desktop: { viewport: { width: 1440, height: 900 } }, mobile: { viewport: { width: 360, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 const origin = new URL(BASE).origin;

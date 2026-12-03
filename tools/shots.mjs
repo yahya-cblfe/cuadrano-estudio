@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { launch, BASE, sleep } from './pw.mjs';
 const OUT = process.argv[2] || 'screenshots';
 mkdirSync(OUT, { recursive: true });
-const PAGES = [['index', '/'], ['ca-index', '/ca/'], ['webs-3d', '/webs-3d.html'], ['recorridos-3d', '/recorridos-3d.html'], ['recepcionista-ia', '/recepcionista-ia.html'], ['camara-mesas', '/camara-mesas.html'], ['privacidad', '/privacidad.html'], ['aviso-legal', '/aviso-legal.html'], ['cookies', '/cookies.html'], ['creditos', '/creditos.html']];
+const PAGES = [['index', '/'], ['ca-index', '/ca/'], ['soluciones-ia', '/soluciones-ia.html'], ['ca-soluciones-ia', '/ca/soluciones-ia.html'], ['webs-3d', '/webs-3d.html'], ['recorridos-3d', '/recorridos-3d.html'], ['recepcionista-ia', '/recepcionista-ia.html'], ['camara-mesas', '/camara-mesas.html'], ['privacidad', '/privacidad.html'], ['aviso-legal', '/aviso-legal.html'], ['cookies', '/cookies.html'], ['creditos', '/creditos.html']];
 const VPS = { desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 import { execFileSync } from 'node:child_process';
 // Full-page capture by scrolling one viewport at a time and stitching with ImageMagick

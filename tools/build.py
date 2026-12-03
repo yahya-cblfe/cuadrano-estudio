@@ -47,6 +47,12 @@ PAGES = {
         ("Soluciones de IA para negocios del Empordà: asistentes y chatbots, automatización de reservas, citas, documentos y facturas, herramientas a medida, software y webs 3D premium. Estudio local en Figueres.",
          "Solucions d'IA per a negocis de l'Empordà: assistents i xatbots, automatització de reserves, cites, documents i factures, eines a mida, programari i webs 3D prèmium. Estudi local a Figueres."),
     ),
+    "soluciones-ia.html": (
+        ("Soluciones IA: AgroIA, ElectricistIA, IA local y Cuadrano · Cuadrano Estudio",
+         "Solucions IA: AgroIA, ElectricistIA, IA local i Cuadrano · Cuadrano Estudio"),
+        ("Nuestros productos de IA: AgroIA para el campo, ElectricistIA para instaladores, IA agéntica y lectura de facturas 100 % en tu ordenador, y Cuadrano para autónomos. Pide una demo.",
+         "Els nostres productes d'IA: AgroIA per al camp, ElectricistIA per a instal·ladors, IA agèntica i lectura de factures 100 % al teu ordinador, i Cuadrano per a autònoms. Demana una demo."),
+    ),
     "webs-3d.html": (
         ("Webs 3D premium · Cuadrano Estudio", "Webs 3D prèmium · Cuadrano Estudio"),
         ("Webs animadas con 3D real (three.js), imágenes 4K renderizadas por nosotros y rendimiento cuidado para móvil.",

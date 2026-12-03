@@ -208,3 +208,22 @@ if (stage) {
     }
   }
 }
+
+// ---- figures: count up once when visible (the real number is already in the HTML)
+const nums = $$('[data-count]');
+if (nums.length && !reduced) {
+  const cio = new IntersectionObserver((es) => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      cio.unobserve(e.target);
+      const el = e.target, end = +el.dataset.count, t0 = performance.now(), dur = 1100 + end * 12;
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+      el.textContent = '0'; requestAnimationFrame(step);
+    }
+  }, { threshold: 0.6 });
+  nums.forEach((n) => cio.observe(n));
+}
+
+// ---- "Pide una demo" links (?demo=<product>#contacto) pre-tick that product in the form
+const demo = new URLSearchParams(location.search).get('demo');
+if (demo) { const box = $(`input[data-demo="${CSS.escape(demo)}"]`); if (box) box.checked = true; }

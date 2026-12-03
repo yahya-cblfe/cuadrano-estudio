@@ -6,7 +6,8 @@ Registro de **todos** los recursos gráficos, 3D, tipográficos y de software qu
 
 | Archivo | Origen | Licencia |
 |---|---|---|
-| `assets/brand/*` (logo SVG/PNG, favicons, iconos de la app), `favicon.ico` | Diseño propio, generado por `tools/logo.py` | Obra propia |
+| `assets/brand/*` (logo SVG/PNG, favicons, iconos de la app), `favicon.ico` | Logotipo de Cuadrano (cuadrícula 2×2 crema y cobre, `LOGO-gravatar.jpg`). SVG y PNG pequeños: recreación vectorial con `tools/logo.py`; `apple-touch-icon.png` y `logo-1024.png`: reescalados del original | Propiedad del titular |
+| `assets/products/*.webp` | Capturas reales de nuestros productos (AgroIA, ElectricistIA, IA local, Facturas IA local, Cuadrano) con datos de ejemplo o ficticios; algunos campos difuminados | Obra propia |
 | `assets/og.jpg` | Composición propia (`tools/og/`), con el logo y las tipografías de abajo | Obra propia |
 | `assets/hero-poster*.webp` | Render propio de la escena 3D de la portada | Obra propia |
 
