@@ -78,3 +78,10 @@ src/static/assets/walk/masia-m.mp4                  8.9 MB   5.96 Mbps  1920,108
 src/static/assets/walk/masia-m.webm                 7.0 MB   4.66 Mbps  1920,1080,30/1
 duration 12.0 s
 ```
+
+## Run 8 (2026-12-03 ~19:50)
+
+- **Masía check:** origin/main did NOT have the masía commit. The automatic `run6_finish.sh masia` stopped at qa4 because Run 7's build needs trilingual `[[es‖ca‖en]]` markers and the masía film alt text had only es‖ca (the ref 404s in the log were a stale site/ from the failed build). Fixed the alt text (also in `tools/run6_page.py`), rebuilt, qa4 PASSED (36 pages x 2 widths, 155 URLs), committed `583e7a1` and pushed (no force). Masía film live: 1440p30, 12.0 Mbps H.264 / 9.9 VP9 / 1080p phone cut.
+- **Casa 1440p/128 spp re-render:** `tools/casa_render8.sh` (shots 492-659, 288-491, 804-959 = 528 frames, 24 fps, 2560x1440, 128 spp) writes to `media-src/casa/video/frames1440` (new folder, via `CASA_FRAMES` in `tools/blender/casa_video.py`; game guard now also matches `reaper`). It runs per shot under `flock gpu.lock`, niced, resumable.
+  **Status: queued, not rendered.** The GPU lock is held by another team job (`apps-run/tools/fl_eval27.sh`), so Blender is waiting on the lock. Nothing has rendered yet. Log: `media-src/casa8-render.log`; the final line is `CASA8_ALL_DONE`.
+- **Still to do when frames are done (~3 h GPU):** encode with the casa shots from `frames1440` at `CRF=19 MAXR=10M` (`encode_films.sh casa` needs its `C=` frames path and the 1920 scale changed to 2560:1440 and the first-frame numbers kept as is), keep the 720p `casa-m` cut, then build, qa4, `git pull --rebase`, push. Not done in this run.
