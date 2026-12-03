@@ -356,13 +356,15 @@
       </ul>
     </div>
     <form class="form" data-reveal data-mailform action="mailto:estudio@cuadrano.com" method="post" enctype="text/plain">
-      <div class="field"><label for="f-name">Tu nombre</label><input id="f-name" name="nombre" autocomplete="name" required></div>
-      <div class="field"><label for="f-biz">Negocio</label><input id="f-biz" name="negocio" autocomplete="organization" required></div>
+      <input type="hidden" name="lang" value="es">
+      <div class="hp" aria-hidden="true"><label for="f-web">No rellenes este campo</label><input id="f-web" name="web" type="text" tabindex="-1" autocomplete="off"></div>
+      <div class="field"><label for="f-name">Tu nombre</label><input id="f-name" name="nombre" autocomplete="name" maxlength="100" required></div>
+      <div class="field"><label for="f-biz">Negocio</label><input id="f-biz" name="negocio" autocomplete="organization" maxlength="120" required></div>
       <div class="field"><label for="f-type">Tipo de negocio</label>
         <select id="f-type" name="tipo">
           <option>Clínica</option><option>Clínica dental</option><option>Veterinaria</option><option>Restaurante</option><option>Hotel</option><option>Bodega</option><option>Comercio</option><option>Despacho u oficina</option><option>Otro</option>
         </select></div>
-      <div class="field"><label for="f-contact">Teléfono o email</label><input id="f-contact" name="contacto" autocomplete="email" required></div>
+      <div class="field"><label for="f-contact">Teléfono o email</label><input id="f-contact" name="contacto" autocomplete="email" maxlength="120" required></div>
       <fieldset class="field full"><legend>Me interesa</legend>
         <div class="checks">
           <label><input type="checkbox" name="interes" value="Asistente o chatbot IA">Asistente o chatbot IA</label>
@@ -374,7 +376,7 @@
           <label><input type="checkbox" name="interes" value="Web 3D o software">Web 3D o software</label>
         </div>
       </fieldset>
-      <div class="field full"><label for="f-msg">Cuéntanos un poco (opcional)</label><textarea id="f-msg" name="mensaje" rows="4" placeholder="Por ejemplo: pasamos horas copiando facturas a mano, o perdemos llamadas a mediodía."></textarea></div>
+      <div class="field full"><label for="f-msg">Cuéntanos un poco (opcional)</label><textarea id="f-msg" name="mensaje" rows="4" maxlength="3000" placeholder="Por ejemplo: pasamos horas copiando facturas a mano, o perdemos llamadas a mediodía."></textarea></div>
       <div class="form-foot full">
         <p>Al enviar se abre tu programa de correo con el mensaje listo. Esta web no guarda nada. <a href="privacidad.html">Privacidad</a>.</p>
         <button class="btn" type="submit">Preparar el correo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>

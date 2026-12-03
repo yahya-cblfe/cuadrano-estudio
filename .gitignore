@@ -28,3 +28,8 @@ credentials*.json
 *.zip
 renders/
 media-src/
+
+# Cloudflare Worker local state / local secrets — never commit
+.wrangler/
+.dev.vars
+.dev.vars.*

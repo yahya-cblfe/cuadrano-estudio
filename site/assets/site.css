@@ -225,6 +225,13 @@ fieldset.field{border:0;padding:0;margin:0}
 .form-foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 .form-foot p{font-size:13.5px;color:var(--muted);margin:0;max-width:44ch}
 .form-status{font-size:14px;color:var(--ok);min-height:1.2em;margin:0}
+.form-status[data-state=sending]{color:var(--muted)}
+.form-status[data-state=error],.form-note.err{color:var(--busy)}
+.form-status a,.form-note a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.form-note{display:none;font-size:14px;color:var(--ok);margin:0}
+.form-note:target{display:block}
+.form .btn[disabled]{opacity:.65;cursor:progress;transform:none;box-shadow:none}
+.hp{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 .contact-list{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:14px}
 .contact-list li{display:flex;gap:14px;align-items:flex-start;color:#d4cec3}
 .contact-list svg{flex:none;width:20px;height:20px;color:var(--sun);margin-top:3px}

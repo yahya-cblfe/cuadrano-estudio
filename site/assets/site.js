@@ -61,21 +61,84 @@ for (const svg of $$('.floor')) {
 
 // ---- contact form -> mailto with a readable body
 const form = $('[data-mailform]');
-if (form) form.addEventListener('submit', (e) => {
-  e.preventDefault();
-  if (!form.reportValidity()) return;
-  const d = new FormData(form);
+if (form) {
+  const ep = form.dataset.endpoint; // set at build time once the contact Worker is deployed
+  const st = $('[data-status]', form);
+  const btn = $('button[type=submit]', form);
+  const contact = form.elements.contacto;
+  const MAIL = 'estudio@cuadrano.com';
   const L = ca
-    ? { s: 'Consulta des del web', n: 'Nom', b: 'Negoci', t: 'Tipus', c: 'Contacte', i: "M'interessa", m: 'Missatge', ok: "S'ha obert el teu programa de correu. Si no s'obre, escriu-nos a estudio@cuadrano.com." }
-    : { s: 'Consulta desde la web', n: 'Nombre', b: 'Negocio', t: 'Tipo', c: 'Contacto', i: 'Me interesa', m: 'Mensaje', ok: 'Se ha abierto tu programa de correo. Si no se abre, escríbenos a estudio@cuadrano.com.' };
-  const body = [
-    `${L.n}: ${d.get('nombre')}`, `${L.b}: ${d.get('negocio')}`, `${L.t}: ${d.get('tipo')}`, `${L.c}: ${d.get('contacto')}`,
-    `${L.i}: ${d.getAll('interes').join(', ') || '-'}`, '', `${L.m}:`, d.get('mensaje') || '-',
-  ].join('\n');
-  const url = `mailto:estudio@cuadrano.com?subject=${encodeURIComponent(`${L.s} · ${d.get('negocio')}`)}&body=${encodeURIComponent(body)}`;
-  location.href = url;
-  const st = $('[data-status]', form); if (st) st.textContent = L.ok;
-});
+    ? { s: 'Consulta des del web', n: 'Nom', b: 'Negoci', t: 'Tipus', c: 'Contacte', i: "M'interessa", m: 'Missatge',
+        opened: "S'ha obert el teu programa de correu. Si no s'obre, escriu-nos a estudio@cuadrano.com.",
+        sending: 'Enviant…', ok: 'Rebut! Et responem en menys de 24 h.',
+        err: 'No hem pogut enviar el missatge. Torna-ho a provar o escriu-nos directament: ',
+        rate: 'Has enviat diversos missatges seguits. Espera uns minuts o escriu-nos directament: ',
+        invalid: 'Revisa les dades: ', badContact: 'Escriu un telèfon (mínim 9 xifres) o un correu vàlid.',
+        f: { nombre: 'el teu nom', negocio: 'el negoci', tipo: 'el tipus de negoci', contacto: 'el telèfon o correu', mensaje: 'el missatge (màx. 3000 caràcters)' } }
+    : { s: 'Consulta desde la web', n: 'Nombre', b: 'Negocio', t: 'Tipo', c: 'Contacto', i: 'Me interesa', m: 'Mensaje',
+        opened: 'Se ha abierto tu programa de correo. Si no se abre, escríbenos a estudio@cuadrano.com.',
+        sending: 'Enviando…', ok: '¡Recibido! Te contestamos en menos de 24 h.',
+        err: 'No hemos podido enviar el mensaje. Prueba de nuevo o escríbenos directamente: ',
+        rate: 'Has enviado varios mensajes seguidos. Espera unos minutos o escríbenos directamente: ',
+        invalid: 'Revisa los datos: ', badContact: 'Escribe un teléfono (mínimo 9 cifras) o un email válido.',
+        f: { nombre: 'tu nombre', negocio: 'el negocio', tipo: 'el tipo de negocio', contacto: 'el teléfono o email', mensaje: 'el mensaje (máx. 3000 caracteres)' } };
+  // same rule as the Worker: an email, or a phone number with 9–15 digits
+  const okContact = (v) => {
+    if (/^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(v)) return true;
+    const n = v.replace(/\D/g, '').length;
+    return /^\+?[\d\s().-]{7,24}$/.test(v) && n >= 9 && n <= 15;
+  };
+  if (contact) contact.addEventListener('input', () => contact.setCustomValidity(''));
+  const mailtoUrl = (d) => {
+    const body = [
+      `${L.n}: ${d.get('nombre')}`, `${L.b}: ${d.get('negocio')}`, `${L.t}: ${d.get('tipo')}`, `${L.c}: ${d.get('contacto')}`,
+      `${L.i}: ${d.getAll('interes').join(', ') || '-'}`, '', `${L.m}:`, d.get('mensaje') || '-',
+    ].join('\n');
+    return `mailto:${MAIL}?subject=${encodeURIComponent(`${L.s} · ${d.get('negocio')}`)}&body=${encodeURIComponent(body)}`;
+  };
+  const say = (state, text, d) => {
+    if (!st) return;
+    st.dataset.state = state;
+    st.textContent = text;
+    if (d) { // failure: offer the mail app as a fallback, with the message already written
+      const a = document.createElement('a');
+      a.href = mailtoUrl(d); a.textContent = MAIL;
+      st.append(a, '.');
+    }
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (contact) contact.setCustomValidity(okContact(contact.value.trim()) ? '' : L.badContact);
+    if (!form.reportValidity()) return;
+    const d = new FormData(form);
+    if (!ep) { location.href = mailtoUrl(d); say('ok', L.opened); return; } // no Worker configured yet
+    if (form.dataset.busy) return;
+    form.dataset.busy = '1';
+    btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    say('sending', L.sending);
+    const payload = {};
+    for (const k of ['nombre', 'negocio', 'tipo', 'contacto', 'mensaje', 'lang', 'web']) payload[k] = (d.get(k) || '').toString();
+    payload.interes = d.getAll('interes');
+    try {
+      const r = await fetch(ep, {
+        method: 'POST', mode: 'cors', credentials: 'omit',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { say('ok', L.ok); form.reset(); }
+      else if (r.status === 400 && j.error === 'validation' && j.fields?.length) say('error', L.invalid + j.fields.map((k) => L.f[k] || k).join(', ') + '.');
+      else if (r.status === 429) say('error', L.rate, d);
+      else say('error', L.err, d);
+    } catch {
+      say('error', L.err, d);
+    } finally {
+      delete form.dataset.busy;
+      btn.disabled = false; btn.removeAttribute('aria-busy');
+    }
+  });
+}
 
 // ---- hero 3D: loaded late so it never delays first paint (see ARCHITECTURE.md §2)
 const stage = $('[data-hero3d]');

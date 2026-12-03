@@ -26,7 +26,7 @@
 ## Notes / decisions for review
 
 - The canonical, hreflang and sitemap URLs assume `https://estudio.cuadrano.com/`. If the site goes to `cuadrano.com/estudio/`, change `SITE_URL` in `tools/build.py` and in `src/static/robots.txt`, then rebuild. All in-page links are relative, so they work in either location.
-- The contact form has no backend by design: it opens the visitor's email client. It can be swapped later for a Pages Function without changing the markup.
+- Contact form: since 2026-12-03 there is a Cloudflare Worker backend in `worker/`. The site switches to it once `FORM_ENDPOINT` is set in `tools/build.py`; until then the form opens the visitor's mail app. See `FORM-STATUS.md`.
 - The FAQ states that the business is the data controller and we are the processor "con el contrato que corresponde". Please make sure that contract (DPA) exists before launch.
 - The phone receptionist is always labelled "Próximamente / disponible bajo petición".
 - `404.html` uses relative asset paths, so on a deeply nested missing URL it renders unstyled. This is harmless and can be changed to absolute paths once the final base path is known.
@@ -73,3 +73,6 @@ Goal: present Cuadrano Estudio as AI solutions for businesses in general, not "o
   - No prices, clients, stats or tax claims were added. Contact stays estudio@cuadrano.com.
 - **Build + checks (2026-12-03):** `python3 tools/build.py` output matched the hand-synced `site/` byte for byte (only the sitemap `lastmod` dates changed). Screenshots were refreshed with `node tools/shots.mjs` (no page errors, desktop and mobile).
 - **Committed** separately from the contact-form work and pushed to `main` (normal push).
+- **Deployed (2026-12-03):** Pages run 47061737424 succeeded. https://estudio.cuadrano.com/ and `/ca/` serve the new copy (checked over http and https; `https_enforced` left false).
+
+Status: repositioned

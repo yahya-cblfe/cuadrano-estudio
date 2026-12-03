@@ -7,8 +7,11 @@ Template syntax (see ARCHITECTURE.md):
   {{root}}                                  relative path to the site root ("" or "../")
   {{lang}} {{page}} {{alt}} {{title}} {{desc}} {{canonical}} {{url_es}} {{url_ca}} {{year}}
   {{cur:page.html}}                         -> aria-current="page" when building that page
+  {{#api}}...{{/api}} / {{^api}}...{{/api}}  kept only when FORM_ENDPOINT is set / empty
+  {{form_endpoint}}                         the contact Worker URL (FORM_ENDPOINT)
 Stdlib only. Idempotent: wipes and rewrites site/.
 """
+import os
 import re
 import shutil
 import datetime
@@ -19,6 +22,13 @@ SRC = ROOT / "src"
 OUT = ROOT / "site"
 # Canonical origin for <link rel=canonical>/hreflang/sitemap. Change if deployed at cuadrano.com/estudio/.
 SITE_URL = "https://estudio.cuadrano.com/"
+# Contact form endpoint: the deployed Cloudflare Worker (worker/, see FORM-STATUS.md), e.g.
+# "https://estudio-form.<account-subdomain>.workers.dev/contact". While empty, the form keeps the
+# old behaviour (opens the visitor's mail app). The FORM_ENDPOINT env var overrides it (local tests).
+FORM_ENDPOINT = ""
+FORM_ENDPOINT = os.environ.get("FORM_ENDPOINT", FORM_ENDPOINT).strip()
+if FORM_ENDPOINT and not re.fullmatch(r"https://[\w.-]+/contact|http://(127\.0\.0\.1|localhost):\d+/contact", FORM_ENDPOINT):
+    raise SystemExit(f"FORM_ENDPOINT must look like https://<host>/contact, got {FORM_ENDPOINT!r}")
 
 PAGES = {
     "index.html": (
@@ -56,6 +66,8 @@ PAGES = {
 BI = re.compile(r"\[\[(.*?)‖(.*?)\]\]", re.S)
 INC = re.compile(r"\{\{>\s*([\w-]+)\s*\}\}")
 CUR = re.compile(r"\{\{cur:([\w.-]+)\}\}")
+API_ON = re.compile(r"\{\{#api\}\}(.*?)\{\{/api\}\}", re.S)
+API_OFF = re.compile(r"\{\{\^api\}\}(.*?)\{\{/api\}\}", re.S)
 
 
 def render(text: str, lang: str, page: str) -> str:
@@ -76,7 +88,10 @@ def render(text: str, lang: str, page: str) -> str:
         "url_es": url_es,
         "url_ca": url_ca,
         "year": str(datetime.date.today().year),
+        "form_endpoint": FORM_ENDPOINT,
     }
+    text = API_ON.sub(lambda m: m.group(1) if FORM_ENDPOINT else "", text)
+    text = API_OFF.sub(lambda m: "" if FORM_ENDPOINT else m.group(1), text)
     text = CUR.sub(lambda m: 'aria-current="page"' if m.group(1) == page else "", text)
     text = BI.sub(lambda m: m.group(1 + i), text)
     for k, v in vals.items():
@@ -112,7 +127,7 @@ def main():
     )
     shutil.copy(ROOT / "LICENSES.md", OUT / "LICENSES.md")
     n = sum(1 for _ in OUT.rglob("*.html"))
-    print(f"built {n} pages into {OUT.relative_to(ROOT)}/")
+    print(f"built {n} pages into {OUT.relative_to(ROOT)}/ · contact form: {FORM_ENDPOINT or 'mailto (no FORM_ENDPOINT)'}")
 
 
 if __name__ == "__main__":
