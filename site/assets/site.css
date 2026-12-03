@@ -349,3 +349,6 @@ fieldset.field{border:0;padding:0;margin:0}
   .wave i,.typing i{animation:none}
   .demo video{display:none}
 }
+
+/* mailto mode needs JS (a form posting to mailto: is mixed content on HTTPS); without JS the email link beside it is the way to write */
+html:not(.js) .form[data-mailto]{display:none}
