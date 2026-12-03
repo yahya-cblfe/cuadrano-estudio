@@ -28,7 +28,7 @@
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=e6ff8941">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=4e7bc506">
+<link rel="stylesheet" href="assets/site.css?v=37b584df">
 
 </head>
 <body>
@@ -63,15 +63,55 @@
       <p class="crumbs"><a href="./">Inicio</a> / Servicios</p>
       <p class="kicker">Webs 3D premium</p>
       <h1 class="h1">Una web que se <span class="grad">recuerda</span>.</h1>
-      <p class="lead">3D real en el navegador, animaciones suaves e imágenes 4K que renderizamos en nuestro estudio. Con la claridad de siempre: horarios, servicios y cómo reservar, a un toque.</p>
-      <div class="hero-ctas"><a class="btn" href="./#contacto">Pedir una demo</a><a class="btn btn-ghost" href="recorridos-3d.html">Ver los recorridos 3D</a></div>
-      <ul class="tags" style="margin-top:22px" aria-label="Tecnología"><li>Three.js · WebGL</li><li>Blender · Cycles</li><li>glTF · meshopt · WebP</li><li>HTML sin framework</li></ul>
+      <p class="lead">Una web 3D es una web de verdad, con tus horarios, precios y reservas, donde además el visitante gira tu producto, cambia colores o mira tu espacio desde cualquier ángulo. En el navegador, sin instalar nada.</p>
+      <div class="hero-ctas"><a class="btn" href="./#contacto">Pedir una demo</a><a class="btn btn-ghost" href="#ejemplos">Ver ejemplos</a></div>
+      <ul class="tags" style="margin-top:22px" aria-label="Tecnología"><li>Three.js · WebGL</li><li>Realidad aumentada</li><li>Blender · glTF</li><li>HTML sin framework</li></ul>
     </div>
-    <figure class="scene-media" data-autoplay style="margin:0">
-      <img src="assets/walk/villa-hero.webp?v=7587432f" alt="Render en Blender Cycles de la villa con piscina (concepto)" width="1920" height="1080" decoding="async">
-      <video muted loop playsinline preload="none" aria-hidden="true" data-src="assets/walk/villa.mp4?v=1e027b60"></video>
-      <figcaption class="scene-over"><span class="lbl">Blender Cycles · Three.js</span><a class="btn btn-sm" href="visor-3d.html?s=villa">Ver en 3D</a></figcaption>
+    <figure class="bframe" data-loop>
+      <div class="bframe-bar" aria-hidden="true"><i></i><i></i><i></i><span>terrissa-daro.demo / jarra</span></div>
+      <div class="bframe-view">
+        <img src="assets/webs3d/ceramica.webp?v=6c9481a0" alt="Grabación de pantalla de la tienda 3D de cerámica: la jarra gira, cambia de esmalte y muestra sus medidas" width="1280" height="800" decoding="async" fetchpriority="high">
+        <video muted loop playsinline preload="none" aria-hidden="true" data-src="assets/webs3d/ceramica.mp4?v=8c296647"></video>
+      </div>
+      <figcaption class="bframe-cap"><span><b>Tienda de cerámica en 3D</b>Girar, cambiar el esmalte, ver medidas y ponerla en tu mesa con AR.</span><a class="btn btn-sm" href="demos/ceramica-3d/?lang=es">Ver demo</a></figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="sec line-top" id="ejemplos" aria-labelledby="ej-h">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <div><p class="kicker">Ejemplos</p><h2 class="h2" id="ej-h">Webs 3D en movimiento</h2></div>
+      <p class="lead">Grabaciones reales de pantalla: así se ven y se usan. Negocios ficticios, hechos por nosotros para enseñar lo que se puede hacer.</p>
+    </div>
+    <div class="show-grid">
+      <figure class="bframe big" data-loop data-reveal>
+        <div class="bframe-bar" aria-hidden="true"><i></i><i></i><i></i><span>terrissa-daro.demo / aceite</span></div>
+        <div class="bframe-view"><img src="assets/webs3d/aceite.webp?v=d2656cb6" alt="Grabación de pantalla: la botella de aceite gira, cambia de variedad y aparece el botijo" width="1280" height="800" loading="lazy" decoding="async"><video muted loop playsinline preload="none" aria-hidden="true" data-src="assets/webs3d/aceite.mp4?v=1a0c4fb0"></video></div>
+        <figcaption class="bframe-cap"><span><b>Ficha de producto 3D</b>Aceite y botijo: elige variedad o acabado y la pieza cambia al momento.</span><a class="btn btn-sm" href="demos/ceramica-3d/?p=ampolla&amp;lang=es">Ver demo</a></figcaption>
+      </figure>
+      <figure class="bframe big" data-loop data-reveal>
+        <div class="bframe-bar" aria-hidden="true"><i></i><i></i><i></i><span>casa-emporda.demo</span></div>
+        <div class="bframe-view"><img src="assets/webs3d/casa.webp?v=06ccbe38" alt="Grabación de pantalla: la casa se gira arrastrando y pasa de día a atardecer" width="1280" height="800" loading="lazy" decoding="async"><video muted loop playsinline preload="none" aria-hidden="true" data-src="assets/webs3d/casa.mp4?v=c3a9907e"></video></div>
+        <figcaption class="bframe-cap"><span><b>Obra nueva (concepto)</b>Arrastra para girar la casa y cámbiala de día a atardecer antes de que exista.</span><a class="btn btn-sm" href="https://yahya-cblfe.github.io/demos-3d/casa-emporda/" target="_blank" rel="noopener">Ver demo</a></figcaption>
+      </figure>
+      <figure class="bframe" data-loop data-reveal>
+        <div class="bframe-bar" aria-hidden="true"><i></i><i></i><i></i><span>arrossos-ona.demo</span></div>
+        <div class="bframe-view"><img src="assets/webs3d/restaurante.webp?v=0299915c" alt="Grabación de pantalla de la web de un restaurante ficticio con una paella en 3D" width="1280" height="800" loading="lazy" decoding="async"><video muted loop playsinline preload="none" aria-hidden="true" data-src="assets/webs3d/restaurante.mp4?v=754eb1d6"></video></div>
+        <figcaption class="bframe-cap"><span><b>Restaurante</b>Escena 3D propia, carta y reserva a un toque.</span><span class="bframe-tag">Ejemplo</span></figcaption>
+      </figure>
+      <figure class="bframe" data-loop data-reveal>
+        <div class="bframe-bar" aria-hidden="true"><i></i><i></i><i></i><span>celler-ventos.demo</span></div>
+        <div class="bframe-view"><img src="assets/webs3d/bodega.webp?v=5b606f5b" alt="Grabación de pantalla de la web de una bodega ficticia con botellas en 3D" width="1280" height="800" loading="lazy" decoding="async"><video muted loop playsinline preload="none" aria-hidden="true" data-src="assets/webs3d/bodega.mp4?v=0ccee401"></video></div>
+        <figcaption class="bframe-cap"><span><b>Bodega</b>Vinos, visitas y tienda con ambiente de bodega.</span><span class="bframe-tag">Ejemplo</span></figcaption>
+      </figure>
+      <figure class="bframe" data-loop data-reveal>
+        <div class="bframe-bar" aria-hidden="true"><i></i><i></i><i></i><span>clinica-aurora.demo</span></div>
+        <div class="bframe-view"><img src="assets/webs3d/clinica-dental.webp?v=dcefca62" alt="Grabación de pantalla de la web de una clínica dental ficticia con una muela en 3D" width="1280" height="800" loading="lazy" decoding="async"><video muted loop playsinline preload="none" aria-hidden="true" data-src="assets/webs3d/clinica-dental.mp4?v=711067f2"></video></div>
+        <figcaption class="bframe-cap"><span><b>Clínica dental</b>Tratamientos claros y cita online, con un 3D limpio.</span><span class="bframe-tag">Ejemplo</span></figcaption>
+      </figure>
+    </div>
+    <p class="note"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Todos los negocios de estos ejemplos son ficticios. Los modelos 3D y las escenas son nuestros o de licencia libre (CC0). No son trabajos para clientes.</p>
   </div>
 </section>
 
@@ -89,26 +129,6 @@
       <div data-reveal data-spot><h3 class="h3">Lista para reservar</h3><p>Botones claros para pedir cita o mesa, y si quieres, la recepcionista con IA integrada.</p></div>
       <div data-reveal data-spot><h3 class="h3">A tu gusto</h3><p>Colores, tipografías y tono de tu marca. Lo revisamos contigo hasta que la sientas tuya.</p></div>
     </div>
-  </div>
-</section>
-
-<section class="sec line-top" id="demos" aria-labelledby="demos-h">
-  <div class="wrap">
-    <div class="sec-head" data-reveal>
-      <div><p class="kicker">Demos</p><h2 class="h2" id="demos-h">Escenas 3D hechas en nuestro estudio</h2></div>
-      <p class="lead">Renders y animaciones que creamos para webs de distintos sectores. Pasa por encima o desplázate para verlas en movimiento.</p>
-    </div>
-    <div class="demo-grid" data-demos>
-      <figure class="demo big" data-reveal><img src="assets/media/restaurante.webp?v=8f636ab3" alt="Render 3D de una paella sobre una mesa de madera" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/media/restaurante.mp4?v=91e99c68" aria-hidden="true"></video><figcaption><b>Restaurante de arroces</b><span>Ejemplo</span></figcaption></figure>
-      <figure class="demo" data-reveal><img src="assets/media/clinica-dental.webp?v=dd56457c" alt="Render 3D de una muela sobre un pedestal de cristal" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/media/clinica-dental.mp4?v=502f97f6" aria-hidden="true"></video><figcaption><b>Clínica dental</b><span>Ejemplo</span></figcaption></figure>
-      <figure class="demo" data-reveal><img src="assets/media/bodega.webp?v=16c0a535" alt="Render 3D de botellas de vino y copas a la luz de las velas" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/media/bodega.mp4?v=4983e7f0" aria-hidden="true"></video><figcaption><b>Bodega y vinos</b><span>Ejemplo</span></figcaption></figure>
-      <figure class="demo" data-reveal><img src="assets/media/veterinaria.webp?v=49d961b3" alt="Escena 3D colorida con un zorro de juguete y una pelota" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/media/veterinaria.mp4?v=a1e2766c" aria-hidden="true"></video><figcaption><b>Clínica veterinaria</b><span>Ejemplo</span></figcaption></figure>
-      <figure class="demo" data-reveal><img src="assets/media/cocina-autor.webp?v=0c1bf00f" alt="Render 3D de un plato de autor visto desde arriba" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/media/cocina-autor.mp4?v=b0d67d8c" aria-hidden="true"></video><figcaption><b>Cocina de autor</b><span>Ejemplo</span></figcaption></figure>
-      <figure class="demo" data-reveal><img src="assets/media/optica.webp?v=e65d5146" alt="Render 3D de gafas y una lupa sobre piel azul" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/media/optica.mp4?v=e6f3a4eb" aria-hidden="true"></video><figcaption><b>Óptica</b><span>Ejemplo</span></figcaption></figure>
-      <figure class="demo" data-reveal><img src="assets/media/marisqueria.webp?v=356192a5" alt="Escena 3D marinera con barco, boya y brújula" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/media/marisqueria.mp4?v=e68860a6" aria-hidden="true"></video><figcaption><b>Restaurante marinero</b><span>Ejemplo</span></figcaption></figure>
-      <figure class="demo wide" data-reveal><img src="assets/media/estetica.webp?v=a7cdbf29" alt="Render 3D de un frasco de sérum sobre seda rosada" width="800" height="450" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/media/estetica.mp4?v=698b742b" aria-hidden="true"></video><figcaption><b>Centro de estética</b><span>Ejemplo</span></figcaption></figure>
-    </div>
-    <p class="note"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Renders y animaciones propios, creados con modelos 3D de licencia libre (CC0) o hechos por nosotros. Son ejemplos ilustrativos, no trabajos para clientes concretos.</p>
   </div>
 </section>
 

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Terrissa Daró · Cerámica de La Bisbal en 3D</title>
+  <meta name="description" content="Demo de ficha de producto 3D con realidad aumentada y configurador de esmaltes." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 4h12l-2 6c5 3 6 9 3 14-2 3-12 3-14 0-3-5-2-11 3-14z' fill='%23b8643c'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-Ccse5q00.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-rwD3vg_J.css">
+</head>
+<body>
+  <div class="demo-banner" data-t="demo_banner"></div>
+  <header class="top">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 6h14l-3 8c7 4 9 13 5 20-3 5-15 5-18 0-4-7-2-16 5-20z" fill="#b8643c"/><path d="M14 27c6 3 14 3 20 0" stroke="#3f7f3a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <span><b id="shop-name">Terrissa Daró</b><small id="shop-town"></small></span>
+    </a>
+    <nav><a href="#" data-t="nav_shop"></a><a href="#" data-t="nav_workshop"></a><a href="#" data-t="nav_contact"></a></nav>
+    <div class="tools">
+      <div class="lang"><button data-lang="es">ES</button><button data-lang="ca">CA</button></div>
+      <div class="cart" aria-label="Cesta"><svg viewBox="0 0 24 24"><path d="M6 7h13l-1.5 8h-10z M6 7 5 4H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="16" cy="19" r="1.6" fill="currentColor"/></svg><span id="cart-n">0</span></div>
+    </div>
+  </header>
+
+  <main class="product">
+    <section class="stage-wrap">
+      <div class="stage" id="stage">
+        <model-viewer id="mv" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500"
+          rotation-per-second="18deg" interaction-prompt="auto" shadow-intensity="1.1" shadow-softness="0.85"
+          environment-image="neutral" exposure="1.05" tone-mapping="neutral" ar ar-modes="webxr scene-viewer quick-look"
+          ar-scale="fixed" camera-orbit="35deg 72deg auto" min-camera-orbit="auto auto 0.3m" max-camera-orbit="auto auto 1.6m"
+          field-of-view="26deg" interpolation-decay="120">
+          <button slot="ar-button" class="ar-btn" id="ar-btn"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-t="ar"></span></button>
+          <div slot="progress-bar" class="progress" id="progress"><i></i><span data-t="loading"></span></div>
+          <svg id="dim-lines" class="dim-lines" width="100%" height="100%"></svg>
+        </model-viewer>
+        <div class="stage-tools">
+          <button id="btn-measure" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-t="measures"></span></button>
+          <button id="btn-rotate" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-t="rotate"></span></button>
+          <button id="btn-reset"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-t="reset"></span></button>
+        </div>
+        <div class="tip" data-t="tip_drag"></div>
+      </div>
+      <div class="thumbs" id="thumbs" aria-label="Productos"></div>
+    </section>
+
+    <section class="info">
+      <div class="kicker" id="kicker"></div>
+      <h1 id="name"></h1>
+      <div class="price-row"><span class="price" id="price"></span><span class="handmade"></span></div>
+      <p class="desc" id="desc"></p>
+
+      <h3 id="variant-label"></h3>
+      <div class="swatches" id="swatches"></div>
+
+      <h3 data-t="size"></h3>
+      <div class="sizes" id="sizes"></div>
+      <div class="dims" id="dims"></div>
+
+      <div class="buy">
+        <div class="qty"><button id="qty-minus" aria-label="-">−</button><span id="qty">1</span><button id="qty-plus" aria-label="+">+</button></div>
+        <button class="add" id="add" data-t="add"></button>
+      </div>
+      <p class="ship" data-t="ship"></p>
+      <button class="share" id="share" data-t="share"></button>
+      <p class="ar-note" id="ar-note"></p>
+    </section>
+  </main>
+
+  <section class="embed">
+    <div>
+      <h2 data-t="for_shop"></h2>
+      <p data-t="for_shop_sub"></p>
+    </div>
+    <div class="code-wrap">
+      <pre><code id="snippet"></code></pre>
+      <button id="copy-code" data-t="copy_code"></button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

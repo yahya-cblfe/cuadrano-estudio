@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- Recording-only mock of a fictional business website built around one of our own 3D loops.
+     Usage: mock.html?k=restaurante|bodega|clinica-dental  (needs the built site on 127.0.0.1:8830) -->
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f4efe7;--ink:#1d1a17;--mut:#6d655c;--acc:#b5542f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Inter",system-ui,sans-serif}
+.banner{background:#1d1a17;color:#efe8dc;text-align:center;font-size:13px;padding:7px}
+header{position:absolute;top:31px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:22px 56px;color:#fff;z-index:3}
+.brand{font:600 26px/1 Georgia,serif;letter-spacing:-.01em}.brand small{display:block;font:500 12px/1.6 system-ui;opacity:.8;letter-spacing:.14em;text-transform:uppercase}
+nav a{color:#fff;opacity:.9;margin:0 16px;text-decoration:none;font-size:15px}
+.btn{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;padding:13px 24px;font-weight:600;text-decoration:none;font-size:15px}
+.hero{position:relative;height:869px;overflow:hidden;color:#fff}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.05) 62%)}
+.hero .in{position:absolute;left:56px;bottom:120px;max-width:620px;z-index:2}
+.k{font-size:13px;letter-spacing:.16em;text-transform:uppercase;opacity:.85;margin:0 0 14px}
+h1{font:500 76px/1.02 Georgia,serif;margin:0 0 20px;letter-spacing:-.02em}.hero p.l{font-size:20px;opacity:.92;margin:0 0 28px}
+.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.7);margin-left:10px}
+section.s{padding:96px 56px;max-width:1328px;margin:0 auto}
+h2{font:500 46px/1.1 Georgia,serif;margin:0 0 36px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(40,30,20,.08)}
+.card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.card div{padding:18px 20px 22px}.card b{display:block;font-size:19px}.card span{color:var(--mut);font-size:15px}
+.info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;border-top:1px solid #d9cfc2;padding-top:30px}
+.info b{display:block;font:500 24px Georgia,serif;margin-bottom:6px}.info p{margin:0;color:var(--mut)}
+.res{background:#1d1a17;color:#efe8dc;border-radius:24px;padding:56px;display:flex;justify-content:space-between;align-items:center;margin:0 56px 96px}
+.res h2{margin:0;color:#fff}
+</style></head><body>
+<div class="banner">Demo · negocio ficticio · escena 3D renderizada por Cuadrano Estudio</div>
+<header><div class="brand" id="brand"></div><nav id="nav"></nav><a class="btn" href="#res" id="cta"></a></header>
+<section class="hero"><video id="v" muted loop playsinline autoplay></video><div class="in"><p class="k" id="kick"></p><h1 id="h1"></h1><p class="l" id="lead"></p><a class="btn" href="#res" id="cta2"></a><a class="btn ghost" href="#s1" id="ghost"></a></div></section>
+<section class="s" id="s1"><h2 id="h2"></h2><div class="grid" id="cards"></div></section>
+<section class="s"><div class="info" id="info"></div></section>
+<div class="res" id="res"><h2 id="resh"></h2><a class="btn" href="#" id="cta3"></a></div>
+<script>
+const M='http://127.0.0.1:8830/assets/media/';
+const D={
+ restaurante:{brand:['Arrossos Ona','Restaurante · Costa Brava'],nav:['Carta','Arroces','Horario','Dónde'],cta:'Reservar mesa',kick:'Cocina de arroz a la leña',h1:'El arroz,<br>como en casa.',lead:'Paellas y arroces de temporada, de jueves a domingo. Reserva en dos toques.',ghost:'Ver la carta',h2:'Nuestros arroces',cards:[['restaurante','Paella de marisco','Para 2 · 19 € pers.'],['marisqueria','Arroz negro','Con alioli de la casa'],['cocina-autor','Arroz de temporada','Cambia cada semana']],info:[['Horario','Jue–Dom · 13:00–16:00'],['Reservas','Online o por teléfono'],['Idiomas','ES · CA · EN · FR']],resh:'¿Mesa para este fin de semana?'},
+ bodega:{brand:['Celler Ventós','Bodega · vinos del Empordà'],nav:['Vinos','Visitas','Tienda','Contacto'],cta:'Reservar visita',kick:'Vinos de garnacha y cariñena',h1:'Una copa<br>con paisaje.',lead:'Visitas guiadas con cata, todo el año. Compra online y recoge en la bodega.',ghost:'Ver los vinos',h2:'Nuestros vinos',cards:[['bodega','Garnatxa negra','Tinto · 75 cl · 16 €'],['cocina-autor','Maridajes','Menú de cata los sábados'],['estetica','Rosado de verano','Rosado · 75 cl · 12 €']],info:[['Visitas','Sáb y dom · 11:00'],['Tienda','Envío en 48 h'],['Idiomas','ES · CA · EN · FR']],resh:'Ven a conocer la bodega'},
+ 'clinica-dental':{brand:['Clínica Dental Aurora','Clínica dental'],nav:['Tratamientos','Equipo','Precios','Contacto'],cta:'Pedir cita',kick:'Odontología general y estética',h1:'Tu sonrisa,<br>sin prisas.',lead:'Primera visita y revisión sin coste. Pide cita en línea, te confirmamos en el día.',ghost:'Tratamientos',h2:'Tratamientos',cards:[['clinica-dental','Implantes','Estudio 3D incluido'],['optica','Ortodoncia invisible','Plan a medida'],['estetica','Blanqueamiento','En una sesión']],info:[['Horario','Lun–Vie · 9:00–20:00'],['Citas','Online, 24 h'],['Financiación','Hasta 12 meses']],resh:'Pide tu primera visita'}};
+const k=new URLSearchParams(location.search).get('k')||'restaurante',d=D[k],$=id=>document.getElementById(id);
+$('brand').innerHTML=d.brand[0]+'<small>'+d.brand[1]+'</small>';$('nav').innerHTML=d.nav.map(n=>'<a href="#">'+n+'</a>').join('');
+['cta','cta2','cta3'].forEach(i=>$(i).textContent=d.cta);$('kick').textContent=d.kick;$('h1').innerHTML=d.h1;$('lead').textContent=d.lead;$('ghost').textContent=d.ghost;$('h2').textContent=d.h2;$('resh').textContent=d.resh;
+$('v').src=M+k+'.webm';
+$('cards').innerHTML=d.cards.map(c=>`<div class="card"><img src="${M}${c[0]}.webp" alt=""><div><b>${c[1]}</b><span>${c[2]}</span></div></div>`).join('');
+$('info').innerHTML=d.info.map(c=>`<div><b>${c[0]}</b><p>${c[1]}</p></div>`).join('');
+</script></body></html>
