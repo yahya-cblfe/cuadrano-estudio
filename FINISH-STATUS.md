@@ -105,3 +105,50 @@ Status: needs Yahya (list)
 3. Check the product claims you'd rather not make public yet. In particular:
    - ElectricistIA quotes are shown as "En pruebas" (branch not merged).
    - AgroIA's assistant is described as citing articles, not as a working LLM.
+
+---
+
+# FINISH 4: restructure, Recorridos 3D back as a main section, product demo clips (2026-12-03)
+
+Run 3's uncommitted work was recovered: `git stash`, then `git pull --rebase origin main` (hotfix 885efbe), then `git stash pop`. The conflicts were only in generated `site/` files and two pages, and everything was rebuilt. The hotfix's cache-busting is kept and extended. `OWNER` and `FORM_ENDPOINT` in `tools/build.py` are unchanged.
+
+Pushed to `main`: `9f73d31` (restructure, products, 3D section) and `9aac008` (walk viewer: minimap and joystick). Both Pages runs succeeded and both were verified live at https://estudio.cuadrano.com.
+
+## What's live
+- **Navigation:** Inicio · Webs 3D · Recorridos 3D · Soluciones IA · Recepcionista IA · Contacto, with a "Pide una demo" button. A menu button appears under 1040 px. The footer is regrouped the same way.
+- **Home** (scannable in about 5 s):
+  - Hero: "Webs 3D, recorridos 3D y soluciones de IA para tu negocio", who it is for, "Pide una demo" plus "Ver recorridos 3D". It plays the Casa Empordà Cycles film, with the poster as LCP.
+  - Services grid: 4 image cards (Webs 3D, Recorridos 3D, Soluciones IA, Recepcionista IA) and 4 small cards.
+  - **Recorridos 3D y entornos** showcase: a large film feature and 3 scene cards, each with "Ver en 3D" and "Ver más".
+  - The AI products, 3 steps, a 5-question FAQ and the contact form.
+  - The sector demo gallery moved to Webs 3D, and the full tech list moved to Soluciones IA.
+- **Recorridos 3D page:**
+  - Full-bleed hero film.
+  - A **large inline viewer** with tabs (Casa 360° / Villa / Masía, each loaded only on "Empezar") and a full-screen link.
+  - **Full-width films** for the 3 concepts.
+  - A **gallery of 10 environments** (exterior/interior, day/dusk) with filter chips. Each card has "Ver en 3D" and opens the 1920 px render.
+  - A tech section: Blender Cycles, Three.js/WebGL, glTF/meshopt/WebP, Poly Haven CC0, H.264/VP9. Unreal is described honestly as used for real-time cinematics when a project needs it; no Unreal footage is shown, because our only Unreal renders are of real venues.
+- **Quality cut ("fewer and excellent"):**
+  - Only fictional concepts are shown: the casa (flagship), the villa and the masía.
+  - Removed: the plain villa interior still, the blobby cypress-avenue still, and the matching film shots. The villa and masía films are now 13.4 s of exterior/porch shots only. The casa film is 20.8 s (the 4th shot was never finished rendering, so it is left out).
+  - Nothing from leads-3d prospects or the frozen demos is used. No new GPU rendering was done: everything reuses run 3's Cycles frames, encoded on the CPU with nice.
+- **Walk viewer upgrade (ported from the leads-3d pilot):** a minimap with you-are-here and heading (tap to walk there), and an analog touch joystick on phones. It already had collision areas, viewpoints and day/night.
+- **Soluciones IA:**
+  - Small demo videos (max 420 px, muted, play only while on screen, poster under reduced motion) for FacturaLocal, ElectricistIA, AgroIA and Cuadrano, from `product-videos/out`.
+  - **IA local keeps a still poster:** its clip is only a zoom over a screenshot, not a live recording.
+  - Captions are honest: FacturaLocal runs in "solo reglas" mode, and ElectricistIA shows only the cable calculation.
+- **Cache-busting:** every local asset URL (CSS, JS, posters, films, GLB) carries its own content hash `?v=` from `tools/build.py`. Run-time viewer media (GLB, JSON, sky, panoramas) carry a media hash. It updates automatically on every deploy.
+- **Fixes:**
+  - The 8 demo loops had no `.webm`, but site.js requested one, which gave 404s in Chrome. They are now encoded.
+  - The hero `.webm` was re-encoded smaller than the mp4.
+  - The honeypot also has inline off-screen styles.
+
+## QA
+- `tools/qa4.mjs` (new) covers all 24 pages (12 ES + 12 CA) at 1440 and 390 px. It fails on any icon SVG over 64 px (except intended illustrations), a visible honeypot, console or page errors, any 4xx/5xx/failed request, any referenced local URL that isn't 200 (including lazy films and their .webm twins), and horizontal overflow. **QA4 PASSED locally and on the live site.**
+- `tools/check.mjs` also passed locally: links, forms (ES/CA, mocked POST to the Worker), visors (walks moved by keyboard and by joystick, day/night, casa rooms and dusk). **ALL CHECKS PASSED, locally and on the live site.**
+- Screenshots: `site-review/run4/` (full pages ES/CA at 1440/390, inline viewer, visor with minimap/joystick).
+
+Status: needs Yahya (list)
+1. Look at the new structure and the 3D section live and say if any scene should be cut too. The villa and masía are good, but not as photoreal as the casa.
+2. IA local: if you want a real screen recording instead of the still, say which app and machine to record (see `product-videos/STATUS.md`).
+3. Optional: a ~10 min GPU render of the casa film's 4th shot (frames 1100–1175) would complete it. It was skipped to stay within the render budget.
