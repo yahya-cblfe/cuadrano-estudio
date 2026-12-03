@@ -679,3 +679,12 @@ html:not(.js) .form[data-mailto]{display:none}
 @media (max-width:1000px){.show-grid{grid-template-columns:repeat(2,1fr)}.show-grid>.bframe,.show-grid>.bframe.big{grid-column:auto}.show-grid>.bframe:last-child{grid-column:span 2}}
 @media (max-width:620px){.show-grid{grid-template-columns:1fr}.show-grid>.bframe:last-child{grid-column:auto}.bframe-cap{flex-direction:column;align-items:flex-start}.bframe-bar{height:28px}.bframe-bar span{font-size:11px;height:20px;line-height:20px}}
 @media (prefers-reduced-motion:reduce){.bframe-view video{display:none}}
+
+/* ---------- cookie banner */
+.cc{position:fixed;left:16px;right:16px;bottom:16px;z-index:90;max-width:560px;margin-inline:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:14px 16px;border:1px solid var(--line-2);border-radius:14px;background:rgba(15,16,18,.96);color:var(--text);font-size:14px;line-height:1.45;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.cc p{margin:0;flex:1 1 260px}
+.cc a{color:var(--text);text-decoration:underline}
+.cc-b{display:flex;gap:8px}
+.cc button{font:600 14px/1 var(--display);padding:10px 16px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--text);cursor:pointer}
+.cc button[data-a]{background:var(--sun);border-color:var(--sun);color:#1a0e06}
+.cc button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}

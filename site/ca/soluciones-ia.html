@@ -2,6 +2,21 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+(function(){var K='cq-consent',c=null;try{c=localStorage.getItem(K)}catch(e){}
+function load(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-8R8GDLNQ2C';document.head.appendChild(s);gtag('js',new Date());gtag('config','G-8R8GDLNQ2C',{anonymize_ip:true})}
+function grant(){gtag('consent','update',{analytics_storage:'granted'});load()}
+function save(v){try{localStorage.setItem(K,v)}catch(e){}}
+window.cqConsentReset=function(){try{localStorage.removeItem(K)}catch(e){}location.reload()};
+if(c==='granted'){grant()}else if(c!=='denied'){
+document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.className='cc';b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookies');
+b.innerHTML='<p>Fem servir galetes d\'analítica (Google Analytics) per saber com s\'usa el web. Només si acceptes. <a href="cookies.html">Més info</a></p><div class="cc-b"><button type="button" data-r>Rebutjar</button><button type="button" data-a>Acceptar</button></div>';
+b.querySelector('[data-a]').onclick=function(){save('granted');grant();b.remove()};
+b.querySelector('[data-r]').onclick=function(){save('denied');b.remove()};
+document.body.appendChild(b)})}})();
+</script>
 <script>document.documentElement.classList.add('js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Solucions IA: AgroIA, ElectricistIA, IA local i Cuadrano · Cuadrano Estudio</title>
@@ -28,7 +43,7 @@
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png?v=e6ff8941">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="preload" href="../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=37b584df">
+<link rel="stylesheet" href="../assets/site.css?v=af2d6635">
 
 </head>
 <body>
@@ -251,7 +266,7 @@
         </ul>
       </div>
     </div>
-    <p class="tech-note" data-reveal>Aquest web: HTML i CSS sense framework, sense galetes ni analítica, comprovat amb Playwright i Lighthouse.</p>
+    <p class="tech-note" data-reveal>Aquest web: HTML i CSS sense framework, sense galetes de seguiment (l'analítica només s'activa si l'acceptes), comprovat amb Playwright i Lighthouse.</p>
   </div>
 </section>
 <section class="cta-band" data-reveal>
@@ -302,7 +317,7 @@
   </div>
   <div class="wrap foot-bottom">
     <p>© 2026 Cuadrano Estudio · Fet a Figueres per l'equip de Cuadrano Estudio.</p>
-    <p><a href="./cookies.html">Sense galetes ni analítica.</a> · <a href="../soluciones-ia.html" lang="es">Castellano</a></p>
+    <p><a href="./cookies.html">Galetes i analítica</a> · <a href="../soluciones-ia.html" lang="es">Castellano</a></p>
   </div>
 </footer>
 <script type="module" src="../assets/site.js?v=1fec8e74"></script>

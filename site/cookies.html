@@ -2,6 +2,21 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+(function(){var K='cq-consent',c=null;try{c=localStorage.getItem(K)}catch(e){}
+function load(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-8R8GDLNQ2C';document.head.appendChild(s);gtag('js',new Date());gtag('config','G-8R8GDLNQ2C',{anonymize_ip:true})}
+function grant(){gtag('consent','update',{analytics_storage:'granted'});load()}
+function save(v){try{localStorage.setItem(K,v)}catch(e){}}
+window.cqConsentReset=function(){try{localStorage.removeItem(K)}catch(e){}location.reload()};
+if(c==='granted'){grant()}else if(c!=='denied'){
+document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.className='cc';b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookies');
+b.innerHTML='<p>Usamos cookies de analítica (Google Analytics) para saber cómo se usa la web. Solo si aceptas. <a href="cookies.html">Más info</a></p><div class="cc-b"><button type="button" data-r>Rechazar</button><button type="button" data-a>Aceptar</button></div>';
+b.querySelector('[data-a]').onclick=function(){save('granted');grant();b.remove()};
+b.querySelector('[data-r]').onclick=function(){save('denied');b.remove()};
+document.body.appendChild(b)})}})();
+</script>
 <script>document.documentElement.classList.add('js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Política de cookies · Cuadrano Estudio</title>
@@ -28,7 +43,7 @@
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=e6ff8941">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=37b584df">
+<link rel="stylesheet" href="assets/site.css?v=af2d6635">
 
 </head>
 <body>
@@ -61,25 +76,30 @@
   <div class="wrap">
     <p class="crumbs"><a href="./">Inicio</a> / Cookies</p>
     <h1 class="h1">Política de cookies</h1>
-    <p class="lead">Esta web no instala cookies. Por eso no ves ningún aviso de cookies al entrar.</p>
+    <p class="lead">Esta web solo usa cookies de analítica si las aceptas. Si las rechazas, no se instala nada.</p>
   </div>
 </section>
 <section class="sec line-top" style="padding-top:60px">
   <div class="wrap prose">
-    <h2 style="margin-top:0">Qué hemos comprobado</h2>
-    <p>Revisamos el código de todas las páginas y lo que guarda el navegador al visitarlas, en castellano y en catalán, en el ordenador y en el móvil, incluidos los recorridos 3D y el formulario de contacto. El resultado:</p>
+    <h2 style="margin-top:0">Cookies de analítica (Google Analytics)</h2>
+    <p>Con tu permiso usamos Google Analytics 4 (Google Ireland Limited) para conocer, de forma agregada, cuántas personas visitan la web y qué páginas leen. Hasta que pulses «Aceptar» no se carga ningún script de Google ni se instala ninguna cookie: el consentimiento está denegado por defecto (Google Consent Mode v2). No usamos publicidad ni personalización de anuncios.</p>
+    <table class="cktable" style="width:100%;border-collapse:collapse;font-size:15px">
+      <thead><tr><th align="left">Cookie</th><th align="left">Finalidad</th><th align="left">Duración</th></tr></thead>
+      <tbody>
+        <tr><td><code>_ga</code></td><td>Distinguir visitantes de forma anónima</td><td>2 años</td></tr>
+        <tr><td><code>_ga_8R8GDLNQ2C</code></td><td>Mantener el estado de la sesión</td><td>2 años</td></tr>
+      </tbody>
+    </table>
+    <p>Además guardamos tu elección en el almacenamiento local del navegador (clave <code>cq-consent</code>) para no volver a preguntarte.</p>
+
+    <h2>Cómo retirar el consentimiento</h2>
+    <p>Pulsa <a href="#" onclick="cqConsentReset();return false">aquí</a> para borrar tu elección y volver a ver el aviso. Para eliminar las cookies ya instaladas, bórralas desde los ajustes de tu navegador. También puedes impedir la medición con el <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">complemento de inhabilitación de Google Analytics</a>.</p>
+
+    <h2>Resto de la web</h2>
     <ul>
-      <li><b>Ninguna cookie</b>, ni propia ni de terceros.</li>
-      <li><b>Nada guardado en tu dispositivo</b>: no usamos almacenamiento local (localStorage, sessionStorage, IndexedDB) ni identificadores.</li>
-      <li><b>Sin analítica, publicidad ni píxeles</b> de seguimiento.</li>
-      <li><b>Sin contenidos incrustados de terceros</b> (vídeos, mapas, redes sociales). Las fuentes, los modelos 3D, las imágenes y los vídeos se sirven desde este mismo dominio.</li>
+      <li>Fuera de la analítica no usamos cookies propias ni de terceros, ni publicidad ni píxeles.</li>
+      <li>Las fuentes, los modelos 3D, las imágenes y los vídeos se sirven desde este mismo dominio.</li>
     </ul>
-
-    <h2>Por qué no hay aviso de cookies</h2>
-    <p>La ley (artículo 22.2 de la LSSI-CE y las guías de la AEPD) obliga a pedir tu consentimiento antes de usar cookies que no son necesarias, como las de analítica o publicidad. Como esta web no usa ninguna, no hay nada que aceptar ni rechazar.</p>
-
-    <h2>Si algún día cambia</h2>
-    <p>Si en el futuro añadimos alguna cookie, lo diremos en esta página y, si no es estrictamente necesaria, te pediremos permiso antes de instalarla.</p>
     <p>Lo que sí ocurre en cualquier web: el servidor que la aloja registra datos técnicos de la visita por seguridad. Lo explicamos en la <a href="privacidad.html">política de privacidad</a>.</p>
 
     <p class="muted" style="margin-top:40px">Última actualización: 3 de diciembre de 2026</p>
@@ -119,7 +139,7 @@
   </div>
   <div class="wrap foot-bottom">
     <p>© 2026 Cuadrano Estudio · Hecho en Figueres por el equipo de Cuadrano Estudio.</p>
-    <p><a href="./cookies.html">Sin cookies ni analítica.</a> · <a href="ca/cookies.html" lang="ca">Català</a></p>
+    <p><a href="./cookies.html">Cookies y analítica</a> · <a href="ca/cookies.html" lang="ca">Català</a></p>
   </div>
 </footer>
 <script type="module" src="assets/site.js?v=1fec8e74"></script>

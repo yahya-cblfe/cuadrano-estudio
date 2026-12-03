@@ -2,6 +2,21 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+(function(){var K='cq-consent',c=null;try{c=localStorage.getItem(K)}catch(e){}
+function load(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-8R8GDLNQ2C';document.head.appendChild(s);gtag('js',new Date());gtag('config','G-8R8GDLNQ2C',{anonymize_ip:true})}
+function grant(){gtag('consent','update',{analytics_storage:'granted'});load()}
+function save(v){try{localStorage.setItem(K,v)}catch(e){}}
+window.cqConsentReset=function(){try{localStorage.removeItem(K)}catch(e){}location.reload()};
+if(c==='granted'){grant()}else if(c!=='denied'){
+document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.className='cc';b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookies');
+b.innerHTML='<p>Usamos cookies de analítica (Google Analytics) para saber cómo se usa la web. Solo si aceptas. <a href="cookies.html">Más info</a></p><div class="cc-b"><button type="button" data-r>Rechazar</button><button type="button" data-a>Aceptar</button></div>';
+b.querySelector('[data-a]').onclick=function(){save('granted');grant();b.remove()};
+b.querySelector('[data-r]').onclick=function(){save('denied');b.remove()};
+document.body.appendChild(b)})}})();
+</script>
 <script>document.documentElement.classList.add('js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Asistentes y recepcionista con IA · Cuadrano Estudio</title>
@@ -28,7 +43,7 @@
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=e6ff8941">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=37b584df">
+<link rel="stylesheet" href="assets/site.css?v=af2d6635">
 
 </head>
 <body>
@@ -160,7 +175,7 @@
   </div>
   <div class="wrap foot-bottom">
     <p>© 2026 Cuadrano Estudio · Hecho en Figueres por el equipo de Cuadrano Estudio.</p>
-    <p><a href="./cookies.html">Sin cookies ni analítica.</a> · <a href="ca/recepcionista-ia.html" lang="ca">Català</a></p>
+    <p><a href="./cookies.html">Cookies y analítica</a> · <a href="ca/recepcionista-ia.html" lang="ca">Català</a></p>
   </div>
 </footer>
 <script type="module" src="assets/site.js?v=1fec8e74"></script>
