@@ -21,20 +21,49 @@ const io = new IntersectionObserver((es) => {
 }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
 $$('[data-reveal]').forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms`; io.observe(el); });
 
-// ---- gallery loops: load + play only while visible
+// ---- films and loops: load + play only while visible, each with a visible pause/play button (WCAG 2.2.2).
+// A visitor's own choice wins: once paused by hand, a film stays paused; with reduced motion nothing starts by
+// itself, but the button still lets the visitor start (and load) a film on purpose.
+const VCTL = { es: ['Pausar el vídeo', 'Reproducir el vídeo', 'Pausa', 'Play'], ca: ['Atura el vídeo', 'Reprodueix el vídeo', 'Pausa', 'Play'], en: ['Pause the video', 'Play the video', 'Pause', 'Play'] }[LANG];
+const ICO_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const ICO_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
+// phones / Save-Data get the lighter cut when one exists (data-src-m); `mq` is the "small screen" query for that film
+function loadVideo(box, v, mq = '(max-width: 900px)') {
+  if (!v.dataset.src || v.getAttribute('src')) return;
+  v.src = vsrc((v.dataset.srcM && (matchMedia(mq).matches || navigator.connection?.saveData)) ? v.dataset.srcM : v.dataset.src);
+  v.addEventListener('playing', () => box.classList.add('playing'), { once: true });
+}
+function addVideoControl(box, v, mq) {
+  if (!v || box.querySelector(':scope > .vctl, :scope .vctl')) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'vctl';
+  const sync = () => {
+    const on = !v.paused && !v.ended;
+    b.innerHTML = (on ? ICO_PAUSE : ICO_PLAY) + `<span>${on ? VCTL[2] : VCTL[3]}</span>`;
+    b.setAttribute('aria-label', on ? VCTL[0] : VCTL[1]);
+  };
+  b.addEventListener('click', () => {
+    if (v.paused) { box.dataset.user = 'play'; loadVideo(box, v, mq); v.play().catch(() => {}); }
+    else { box.dataset.user = 'pause'; v.pause(); }
+  });
+  v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+  (box.querySelector('.bframe-view') || box).append(b);
+}
+const autoBoxes = $$('.demo, [data-loop], [data-autoplay]');
+autoBoxes.forEach((f) => addVideoControl(f, f.querySelector('video')));
 if (!reduced) {
   const vio = new IntersectionObserver((es) => {
     for (const e of es) {
       const v = e.target.querySelector('video');
       if (!v) continue;
       if (e.isIntersecting) {
-        // phones / Save-Data get the 1080p cut when one exists (data-src-m)
-        if (!v.src) { v.src = vsrc((v.dataset.srcM && (matchMedia('(max-width: 900px)').matches || navigator.connection?.saveData)) ? v.dataset.srcM : v.dataset.src); v.addEventListener('playing', () => e.target.classList.add('playing'), { once: true }); }
+        if (e.target.dataset.user === 'pause') continue;
+        loadVideo(e.target, v);
         v.play().catch(() => {});
       } else v.pause();
     }
   }, { threshold: 0.35 });
-  $$('.demo, [data-loop], [data-autoplay]').forEach((f) => vio.observe(f));
+  autoBoxes.forEach((f) => vio.observe(f));
 }
 
 // ---- pointer spotlight on cards
@@ -168,20 +197,18 @@ if (form) {
   });
 }
 
-// ---- hero film: starts after the page has loaded (the poster is the LCP), never with reduced motion / Save-Data
+// ---- hero film: starts after the page has loaded (the poster is the LCP), never by itself with reduced motion / Save-Data
 const hv = $('[data-hero-video]');
-if (hv && !reduced && !navigator.connection?.saveData) {
+if (hv) {
   const v = $('video', hv);
-  const small = matchMedia('(max-width: 760px)').matches;
-  const start = () => {
-    v.src = vsrc(small ? v.dataset.srcM : v.dataset.src);
-    v.addEventListener('playing', () => hv.classList.add('playing'), { once: true });
-    v.play().catch(() => {});
-  };
-  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
-  const kick = () => idle(start, { timeout: 2000 });
-  document.readyState === 'complete' ? kick() : addEventListener('load', kick, { once: true });
-  new IntersectionObserver((es) => { for (const e of es) if (v.src) (e.isIntersecting ? v.play().catch(() => {}) : v.pause()); }).observe(hv);
+  addVideoControl(hv, v, '(max-width: 760px)');
+  if (!reduced && !navigator.connection?.saveData) {
+    const start = () => { if (hv.dataset.user === 'pause') return; loadVideo(hv, v, '(max-width: 760px)'); v.play().catch(() => {}); };
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+    const kick = () => idle(start, { timeout: 2000 });
+    document.readyState === 'complete' ? kick() : addEventListener('load', kick, { once: true });
+    new IntersectionObserver((es) => { for (const e of es) if (v.getAttribute('src') && hv.dataset.user !== 'pause') (e.isIntersecting ? v.play().catch(() => {}) : v.pause()); }).observe(hv);
+  }
 }
 
 // ---- 3D viewers: first-person walk (GLB) or 360° rooms (panoramas), loaded only on demand
@@ -207,8 +234,8 @@ async function mountViewer(stage, id) {
   const lang = LANG;
   try {
     const v = sc.kind === 'pano'
-      ? await import('./pano360.js?v=6caf8b7783').then((m) => m.mountPano(stage, { rooms: sc.rooms, lang, mobile: coarse }))
-      : await import('./walk3d.js?v=6caf8b7783').then((m) => m.mountWalk(stage, { id, lang, mobile: coarse, onProgress: (f) => { msg.textContent = `${VW.pct} · ${Math.round(f * 100)}${LANG === 'en' ? '' : ' '}%`; } }));
+      ? await import('./pano360.js?v=b456e80e96').then((m) => m.mountPano(stage, { rooms: sc.rooms, lang, mobile: coarse }))
+      : await import('./walk3d.js?v=b456e80e96').then((m) => m.mountWalk(stage, { id, lang, mobile: coarse, onProgress: (f) => { msg.textContent = `${VW.pct} · ${Math.round(f * 100)}${LANG === 'en' ? '' : ' '}%`; } }));
     msg.hidden = true; stage.classList.remove('loading'); stage.classList.add('live');
     stage.querySelector('canvas')?.focus({ preventScroll: true });
     return v;
@@ -311,9 +338,14 @@ if (mb) {
 
 // product demo clips (soluciones-ia): small muted loops, fetched and played only while on screen
 const clips = $$('video[data-clip]');
+clips.forEach((v) => addVideoControl(v.closest('figure') || v.parentElement, v));
 if (clips.length && !reduced) {
   const cio2 = new IntersectionObserver((es) => {
-    for (const e of es) e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause();
+    for (const e of es) {
+      const box = e.target.closest('figure') || e.target.parentElement;
+      if (box.dataset.user === 'pause') continue;
+      e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause();
+    }
   }, { threshold: 0.3 });
   clips.forEach((v) => cio2.observe(v));
 }
